@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FXBET MOB CASH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      font-family: 'Outfit', 'Noto Sans Sinhala', sans-serif;
+      background-color: #eef1f5;
+      color: #0f172a;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+    }
+    .btn-deposit-green {
+      background-color: #6b9e2b;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .btn-deposit-green:hover {
+      background-color: #5d8c24;
+    }
+    .btn-deposit-green:active {
+      transform: scale(0.98);
+    }
+    .btn-withdraw-blue {
+      background-color: #2196f3;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .btn-withdraw-blue:hover {
+      background-color: #1987e0;
+    }
+    .btn-withdraw-blue:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="w-full min-h-dvh bg-[#eef1f5] flex justify-center">
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="w-full max-w-md min-h-dvh bg-[#eef1f5] flex flex-col justify-center p-5">
+    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/80 space-y-5">
+      <div class="text-center space-y-1">
+        <div class="inline-block text-xs font-extrabold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+          FXBET MOB CASH
+        </div>
+        <h1 class="text-xl font-extrabold text-slate-900 pt-1">Agent Login</h1>
+        <p class="text-xs text-slate-500">Enter your Username and Password to continue</p>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+          <input type="text" id="login-user" required placeholder="Enter Username"
+            class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input type="password" id="login-pass" required placeholder="Enter Password"
+            class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <div id="login-error" class="hidden text-center text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl py-2.5">
+          Not Found
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm tracking-wide shadow-sm transition">
+          Login
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-100 text-center space-y-3">
+        <button type="button" onclick="toggleRegisterNotice()" class="text-xs font-semibold text-slate-500 hover:text-blue-600 underline">
+          Register
+        </button>
+
+        <div id="register-notice" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5 text-center">
+          <p class="text-xs font-bold text-slate-800">Contact to Manager</p>
+          <p class="text-[11px] text-slate-500">New agent account registration is handled by the Manager.</p>
+          <button type="button" onclick="contactManagerAction()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            Contact to Manager
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="app-screen" class="hidden w-full max-w-md min-h-dvh bg-[#eef1f5] flex flex-col justify-between">
+
+    <div>
+      <!-- Top White Header Bar -->
+      <header class="bg-white px-4 py-3.5 flex items-center justify-between border-b border-slate-200/70 relative">
+        <div class="flex items-center gap-4">
+          <button type="button" onclick="toggleMenu()" title="Menu" class="text-slate-800 hover:text-slate-600 text-xl leading-none px-1">
+            ☰
+          </button>
+          <div>
+            <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-none">FXBET MOB CASH</h1>
+            <div id="active-user-tag" class="text-[11px] font-semibold text-slate-500 mt-0.5">User: -</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleTopUpNotice()" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg">
+          + Top Up
+        </button>
+
+        <!-- Dropdown Menu for Three Lines (☰) -->
+        <div id="top-menu" class="hidden absolute top-14 left-4 z-30 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 space-y-1">
+          <button type="button" onclick="openCommissionView()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-700 flex items-center justify-between">
+            <span>Mobcash Comition</span>
+            <span class="text-xs text-blue-600">5% / 2%</span>
+          </button>
+          <div class="h-px bg-slate-100 mx-2"></div>
+          <button type="button" onclick="handleLogout()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-rose-600 hover:bg-rose-50 flex items-center justify-between">
+            <span>Logout</span>
+            <span class="text-xs">↪</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Top Up -> Contact to Manager Notice Box -->
+      <div id="topup-manager-box" class="hidden mx-4 mt-3 bg-white rounded-2xl p-4 shadow-sm border border-amber-300 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase text-amber-800">Top Up Notice</span>
+          <button type="button" onclick="closeTopUpNotice()" class="text-xs font-bold text-slate-400 hover:text-slate-700">✕</button>
+        </div>
+        <p class="text-xs font-bold text-slate-800">Contact to Manager</p>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Mob Cash balance top-up කිරීමට Manager සම්බන්ධ කරගන්න.
+        </p>
+        <button type="button" onclick="contactManagerAction()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+          Contact to Manager
+        </button>
+      </div>
+
+      <!-- MOBCASH COMMISSION VIEW -->
+      <section id="commission-view" class="hidden p-4 space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="closeCommissionView()" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg">
+              ← Back
+            </button>
+            <span class="text-xs font-bold text-slate-500">MOBCASH COMITION</span>
+          </div>
+
+          <div class="rounded-xl bg-[#f4f5f7] border border-slate-200/80 p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-extrabold text-emerald-700">
+              Deposit Comition = 5%
+            </div>
+            <div class="text-xs sm:text-sm font-extrabold text-blue-700">
+              Withdraw Comition = 2%
+            </div>
+          </div>
+
+          <div class="pt-1 flex items-end justify-between gap-2">
+            <div>
+              <div class="text-xs font-medium text-slate-500">Total Commission Balance</div>
+              <div id="commission-balance" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">
+                0.00 LKR
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Min Withdrawal: Rs. 10,000</div>
+            </div>
+            <button type="button" onclick="addTestCommission()" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg shrink-0">
+              +10,000 Com
+            </button>
+          </div>
+
+          <button type="button" onclick="toggleCommRequestForm()" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition">
+            Comition Withdrowl Request
+          </button>
+
+          <div id="comm-req-box" class="hidden pt-2 border-t border-slate-100 space-y-3">
+            <form id="comm-req-form" onsubmit="submitCommRequest(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Mobcash ID</label>
+                <input type="text" id="comm-mobcash-id" required placeholder="Enter Mobcash ID"
+                  class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">
+                  Commission Amount (Rs. 10,000 or above)
+                </label>
+                <input type="number" id="comm-req-amt" required min="1" step="1" placeholder="10000"
+                  class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm tracking-wide shadow-sm">
+                Get Code
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div id="comm-code-card" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-amber-300 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-amber-700">Withdrawal Code Generated</span>
+            <span id="comm-card-amt" class="text-sm font-extrabold text-slate-900">Rs. 10,000</span>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] text-amber-800 font-medium">Mobcash ID: <span id="comm-card-id" class="font-bold">-</span></div>
+              <div id="comm-card-code" class="text-lg font-extrabold tracking-widest text-slate-900 mt-0.5">MC-000000</div>
+            </div>
+            <button type="button" onclick="copyCommCode()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">
+              Copy
+            </button>
+          </div>
+          <p class="text-xs font-semibold text-slate-700 bg-slate-100 rounded-xl p-3 leading-relaxed">
+            ලැබුණු Code එක Manager වෙත යවා withdrawal එක ලබා ගන්න. (අවම withdrawal මුදල Rs. 10,000 හෝ ඊට වැඩි විය යුතුය.)
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900">Commission History & Requests</h3>
+          <div id="comm-history-list" class="space-y-2.5 max-h-72 overflow-y-auto text-xs">
+            <div class="text-center py-4 text-slate-400">No commission records yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN DASHBOARD VIEW -->
+      <div id="main-dashboard">
+        <!-- Top White Account Card -->
+        <section class="bg-white px-4 pt-3.5 pb-5 rounded-b-3xl shadow-sm space-y-4">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <div>EPOS: <span id="epos-id" class="font-bold text-slate-800">FX-1185658</span></div>
+            <div class="font-semibold text-slate-700">
+              Deposited: <span id="total-deposited-label" class="font-bold text-emerald-700">0</span>
+            </div>
+          </div>
+
+          <!-- Balance Box with Refresh & Two Dynamic Progress Bars -->
+          <div class="bg-[#f4f5f7] rounded-2xl p-3.5 space-y-3 border border-slate-200/60">
+            <div class="flex items-center justify-between gap-3">
+              <button type="button" onclick="refreshBalance()" title="Refresh Balance"
+                class="w-12 h-12 rounded-xl bg-[#e4e6eb] hover:bg-[#d8dbe2] active:scale-95 flex items-center justify-center text-slate-700 text-2xl font-bold shrink-0">
+                ↻
+              </button>
+              <div class="text-right">
+                <div id="main-balance" class="text-2xl sm:text-[26px] font-bold text-slate-900 leading-tight">
+                  0,00
+                </div>
+                <div class="text-xs font-medium text-slate-500 mt-0.5">
+                  LKR (Mob Cash)
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar 1: Mob Cash Balance Bar -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-medium text-slate-500">
+                <span>Mob Cash Balance Bar</span>
+                <span id="balance-pct-text">0%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-300/80 overflow-hidden">
+                <div id="balance-bar" class="h-full bg-[#1d5fa7] rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Bar 2: Withdraw Progress Bar -->
+            <div class="space-y-1 pt-0.5">
+              <div class="flex justify-between text-[11px] font-medium text-slate-500">
+                <span>Withdraw Progress Bar</span>
+                <span id="withdraw-fill-text">0 / 0 LKR</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-300/80 overflow-hidden">
+                <div id="withdraw-bar" class="h-full bg-[#2196f3] rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address Block -->
+          <div class="space-y-1">
+            <div class="text-xs font-medium text-slate-500">Address:</div>
+            <div class="text-sm font-bold text-slate-900">FXBET MOB CASH Official Agent Portal</div>
+          </div>
+        </section>
+
+        <!-- Main Action Area (Green Deposit & Blue Withdraw Buttons) -->
+        <div class="px-4 pt-5 space-y-4">
+          <div class="grid grid-cols-2 gap-3.5">
+            <button type="button" onclick="openForm('deposit')" class="btn-deposit-green rounded-xl py-4 px-3 flex items-center justify-center gap-2.5 text-white font-semibold text-sm shadow-sm">
+              <span class="text-lg">💳↑</span>
+              <span>Deposit</span>
+            </button>
+
+            <button type="button" onclick="openForm('withdraw')" class="btn-withdraw-blue rounded-xl py-4 px-3 flex items-center justify-center gap-2.5 text-white font-semibold text-sm shadow-sm">
+              <span class="text-lg">💳↓</span>
+              <span>Withdraw</span>
+            </button>
+          </div>
+
+          <!-- Deposit / Withdraw Form Card -->
+          <div id="action-panel" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h2 id="panel-title" class="text-sm font-bold text-slate-900">Deposit</h2>
+              <button type="button" onclick="closeForm()" class="text-xs font-semibold text-slate-400 hover:text-slate-700">✕</button>
+            </div>
+
+            <!-- Deposit by User ID -> Deduct from Mob Cash Balance, Increase Total Deposited, +5% Commission -->
+            <form id="form-deposit" onsubmit="submitDeposit(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Player User ID</label>
+                <input type="text" id="dep-uid" required placeholder="Enter User ID"
+                  class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#6b9e2b]" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Deposit Amount (LKR) • +5% Comition</label>
+                <input type="number" id="dep-amt" required min="10" step="10" placeholder="1000"
+                  class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#6b9e2b]" />
+              </div>
+              <button type="submit" class="w-full btn-deposit-green py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white">
+                Deposit (- Balance / +Deposit Cap / +5% Com)
+              </button>
+            </form>
+
+            <!-- Withdraw by Code -> Blocked until deposits occur; Allowed only up to Total Deposited -->
+            <form id="form-withdraw" onsubmit="submitWithdraw(event)" class="hidden space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Withdrawal Code</label>
+                <input type="text" id="wd-code" required placeholder="Enter Withdrawal Code"
+                  class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-bold uppercase text-slate-900 focus:outline-none focus:border-[#2196f3]" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">User ID</label>
+                  <input type="text" id="wd-uid" required placeholder="User ID"
+                    class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#2196f3]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Amount (LKR) • +2% Com</label>
+                  <input type="number" id="wd-amt" required min="10" step="10" placeholder="1000"
+                    class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#2196f3]" />
+                </div>
+              </div>
+              <button type="submit" class="w-full btn-withdraw-blue py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white">
+                Withdraw (+ Balance / Fill Bar / +2% Com)
+              </button>
+            </form>
+          </div>
+
+          <!-- Transactions Bar -->
+          <button type="button" onclick="toggleHistory()" class="w-full bg-white rounded-xl py-3.5 px-4 flex items-center justify-between text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 active:scale-[0.99] transition">
+            <span class="flex items-center gap-3">
+              <span class="text-slate-600 text-base">⇄</span>
+              <span>Transactions</span>
+            </span>
+            <span id="tx-count" class="text-xs font-bold text-slate-500">0</span>
+          </button>
+
+          <!-- Transactions List -->
+          <div id="history-panel" class="hidden bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2 max-h-60 overflow-y-auto">
+            <div id="history-items" class="space-y-2 text-xs">
+              <div class="text-center py-4 text-slate-400">No transactions yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Status Footer -->
+    <footer class="mt-6 px-4 py-3 text-center text-xs text-slate-500">
+      FXBET MOB CASH • <span id="status-note" class="font-semibold text-slate-700">Ready</span>
+    </footer>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'fxbet_mobcash_accounts_v10';
+    const SESSION_USER_KEY = 'fxbet_mobcash_active_user_v10';
+
+    function makeAccount(initialBalance, maxRef) {
+      return {
+        balance: initialBalance,
+        maxBalanceRef: maxRef,
+        totalDeposited: 0,
+        totalWithdrawn: 0,
+        commissionBalance: 0,
+        history: [],
+        commHistory: []
+      };
+    }
+
+    // Username "2000" gets 100,000 topup balance; all other accounts start at 0
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      accounts: {
+        '2000': makeAccount(100000, 100000)
+      }
+    };
+
+    let activeUsername = sessionStorage.getItem(SESSION_USER_KEY) || '';
+
+    function getAccount(username) {
+      if (!db.accounts[username]) {
+        db.accounts[username] = makeAccount(0, 100000);
+      }
+      return db.accounts[username];
+    }
+
+    function currentAcc() {
+      return getAccount(activeUsername);
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      render();
+    }
+
+    function checkAuth() {
+      const loggedIn = Boolean(activeUsername);
+      document.getElementById('login-screen').classList.toggle('hidden', loggedIn);
+      document.getElementById('app-screen').classList.toggle('hidden', !loggedIn);
+      if (loggedIn) {
+        document.getElementById('active-user-tag').textContent = `User: ${activeUsername}`;
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value.trim();
+      const errEl = document.getElementById('login-error');
+
+      // Username "2000" with password "123" has 100,000 balance;
+      // any other username/password pair shows "Not Found" unless needed, or let's keep strict check:
+      if (u === '2000' && p === '123') {
+        errEl.classList.add('hidden');
+        activeUsername = u;
+        sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
+        getAccount(activeUsername);
+        e.target.reset();
+        checkAuth();
+        save();
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function toggleRegisterNotice() {
+      document.getElementById('register-notice').classList.toggle('hidden');
+    }
+
+    function contactManagerAction() {
+      alert('Contact to Manager: Please contact your FXBET MOB CASH Manager.');
+    }
+
+    function handleLogout() {
+      document.getElementById('top-menu').classList.add('hidden');
+      document.getElementById('topup-manager-box').classList.add('hidden');
+      closeCommissionView();
+      closeForm();
+      activeUsername = '';
+      sessionStorage.removeItem(SESSION_USER_KEY);
+      checkAuth();
+    }
+
+    function toggleTopUpNotice() {
+      document.getElementById('top-menu').classList.add('hidden');
+      document.getElementById('topup-manager-box').classList.toggle('hidden');
+    }
+
+    function closeTopUpNotice() {
+      document.getElementById('topup-manager-box').classList.add('hidden');
+    }
+
+    function formatCommaSpace(num) {
+      const fixed = Number(num).toFixed(2);
+      const [intPart, decPart] = fixed.split('.');
+      const spacedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return `${spacedInt},${decPart}`;
+    }
+
+    function toggleMenu() {
+      document.getElementById('top-menu').classList.toggle('hidden');
+    }
+
+    function openCommissionView() {
+      document.getElementById('top-menu').classList.add('hidden');
+      document.getElementById('main-dashboard').classList.add('hidden');
+      document.getElementById('commission-view').classList.remove('hidden');
+      render();
+    }
+
+    function closeCommissionView() {
+      document.getElementById('commission-view').classList.add('hidden');
+      document.getElementById('main-dashboard').classList.remove('hidden');
+    }
+
+    function toggleCommRequestForm() {
+      document.getElementById('comm-req-box').classList.toggle('hidden');
+    }
+
+    function addTestCommission() {
+      const acc = currentAcc();
+      acc.commissionBalance += 10000;
+      acc.commHistory.unshift({
+        isRequestCard: false,
+        title: 'Commission Balance Added',
+        sub: new Date().toLocaleTimeString(),
+        amountText: '+10,000 LKR',
+        positive: true
+      });
+      save();
+    }
+
+    function openForm(mode) {
+      const acc = currentAcc();
+      document.getElementById('top-menu').classList.add('hidden');
+      if (mode === 'withdraw' && acc.totalDeposited <= 0) {
+        alert('මුලින්ම Deposits සිදු වන තුරු Withdraw කිරීමට නොහැක! කරුණාකර Deposit සිදු කරන්න.');
+        return;
+      }
+      const isDep = mode === 'deposit';
+      document.getElementById('action-panel').classList.remove('hidden');
+      document.getElementById('panel-title').textContent = isDep
+        ? 'FXBET MOB CASH — Deposit (5% Comition)'
+        : 'FXBET MOB CASH — Withdraw (2% Comition)';
+      document.getElementById('form-deposit').classList.toggle('hidden', !isDep);
+      document.getElementById('form-withdraw').classList.toggle('hidden', isDep);
+    }
+
+    function closeForm() {
+      document.getElementById('action-panel').classList.add('hidden');
+    }
+
+    function toggleHistory() {
+      document.getElementById('history-panel').classList.toggle('hidden');
+    }
+
+    function refreshBalance() {
+      const acc = currentAcc();
+      render();
+      alert('Mob Cash Balance: ' + formatCommaSpace(acc.balance) + ' LKR');
+    }
+
+    // Deposit -> Deduct from Mob Cash Balance (-), Increase Total Deposited (+), +5% Commission
+    function submitDeposit(e) {
+      e.preventDefault();
+      const acc = currentAcc();
+      const userId = document.getElementById('dep-uid').value.trim();
+      const amount = Number(document.getElementById('dep-amt').value);
+
+      if (amount > acc.balance) {
+        alert('Mob Cash Balance මදි!');
+        return;
+      }
+
+      const commEarned = amount * 0.05;
+      acc.balance -= amount;
+      acc.totalDeposited += amount;
+      acc.commissionBalance += commEarned;
+
+      const tx = {
+        id: 'DEP-' + Math.floor(10000 + Math.random() * 90000),
+        type: 'Deposit',
+        sign: '-',
+        userId,
+        code: '-',
+        amount,
+        commEarned,
+        time: new Date().toLocaleTimeString()
+      };
+
+      acc.history.unshift(tx);
+      acc.commHistory.unshift({
+        isRequestCard: false,
+        title: `Deposit Comition (5%) • ID: ${userId}`,
+        sub: `On LKR ${amount.toLocaleString()} • ${tx.time}`,
+        amountText: `+${commEarned.toLocaleString()} LKR`,
+        positive: true
+      });
+
+      window.dispatchEvent(new CustomEvent('fxbetMobCashTransaction', { detail: tx }));
+      save();
+      e.target.reset();
+      document.getElementById('status-note').textContent = `Deposit -${amount.toLocaleString()} | +${commEarned.toLocaleString()} Com`;
+      alert(`Deposit Success!\n-${amount.toLocaleString()} LKR from Balance\nTotal Deposited (Withdraw Cap): ${acc.totalDeposited.toLocaleString()} LKR\n+${commEarned.toLocaleString()} LKR (5%) added to Commission.`);
+    }
+
+    // Withdraw -> Blocked if no deposits; Cannot exceed totalDeposited; Adds to Balance (+), fills Withdraw Bar, +2% Commission
+    function submitWithdraw(e) {
+      e.preventDefault();
+      const acc = currentAcc();
+      const code = document.getElementById('wd-code').value.trim().toUpperCase();
+      const userId = document.getElementById('wd-uid').value.trim();
+      const amount = Number(document.getElementById('wd-amt').value);
+
+      if (acc.totalDeposited <= 0) {
+        alert('මුලින්ම Deposits සිදු වන තුරු Withdraw කිරීමට නොහැක!');
+        return;
+      }
+
+      const remainingAllowance = acc.totalDeposited - acc.totalWithdrawn;
+
+      if (amount > remainingAllowance) {
+        alert(
+          `Withdraw කරන්න බැහැ! Deposit කර ඇති මුදලට වඩා වැඩියි.\n` +
+          `Total Deposited: ${acc.totalDeposited.toLocaleString()} LKR\n` +
+          `Already Withdrawn: ${acc.totalWithdrawn.toLocaleString()} LKR\n` +
+          `Remaining Allowed Withdraw: ${Math.max(0, remainingAllowance).toLocaleString()} LKR`
+        );
+        return;
+      }
+
+      const commEarned = amount * 0.02;
+      acc.balance += amount;
+      acc.totalWithdrawn += amount;
+      acc.commissionBalance += commEarned;
+
+      if (acc.balance > acc.maxBalanceRef) {
+        acc.maxBalanceRef = acc.balance;
+      }
+
+      const tx = {
+        id: 'WDR-' + Math.floor(10000 + Math.random() * 90000),
+        type: 'Withdraw',
+        sign: '+',
+        userId,
+        code,
+        amount,
+        commEarned,
+        time: new Date().toLocaleTimeString()
+      };
+
+      acc.history.unshift(tx);
+      acc.commHistory.unshift({
+        isRequestCard: false,
+        title: `Withdraw Comition (2%) • Code: ${code}`,
+        sub: `On LKR ${amount.toLocaleString()} • ${tx.time}`,
+        amountText: `+${commEarned.toLocaleString()} LKR`,
+        positive: true
+      });
+
+      window.dispatchEvent(new CustomEvent('fxbetMobCashTransaction', { detail: tx }));
+      save();
+      e.target.reset();
+      document.getElementById('status-note').textContent = `Withdraw +${amount.toLocaleString()} | +${commEarned.toLocaleString()} Com`;
+      alert(`Withdraw Success!\n+${amount.toLocaleString()} LKR to Balance\nWithdrawn: ${acc.totalWithdrawn.toLocaleString()} / ${acc.totalDeposited.toLocaleString()} LKR\n+${commEarned.toLocaleString()} LKR (2%) added to Commission.`);
+    }
+
+    // Commission Withdrawal Request (Allowed only when balance & request >= 10,000)
+    function submitCommRequest(e) {
+      e.preventDefault();
+      const acc = currentAcc();
+      const mobcashId = document.getElementById('comm-mobcash-id').value.trim();
+      const reqAmount = Number(document.getElementById('comm-req-amt').value);
+
+      if (acc.commissionBalance < 10000) {
+        alert('Commission Withdrawal Request දැමීමට අවම Commission Balance එක Rs. 10,000 හෝ ඊට වැඩි විය යුතුය.');
+        return;
+      }
+
+      if (!reqAmount || reqAmount < 10000) {
+        alert('අවම Commission Withdrawal මුදල Rs. 10,000 හෝ ඊට වැඩි විය යුතුය.');
+        return;
+      }
+
+      if (reqAmount > acc.commissionBalance) {
+        alert(`Commission Balance මදි! දැනට ඇති Balance එක: Rs. ${acc.commissionBalance.toLocaleString()}`);
+        return;
+      }
+
+      acc.commissionBalance -= reqAmount;
+      const code = 'FXC-' + Math.floor(100000 + Math.random() * 900000);
+
+      document.getElementById('comm-card-amt').textContent = `Rs. ${reqAmount.toLocaleString()}`;
+      document.getElementById('comm-card-id').textContent = mobcashId;
+      document.getElementById('comm-card-code').textContent = code;
+      document.getElementById('comm-code-card').classList.remove('hidden');
+
+      acc.commHistory.unshift({
+        isRequestCard: true,
+        code,
+        mobcashId,
+        amount: reqAmount,
+        time: new Date().toLocaleTimeString()
+      });
+
+      save();
+      e.target.reset();
+      alert(`Code: ${code}\nලැබුණු Code එක Manager වෙත යවා withdrawal එක ලබා ගන්න.`);
+    }
+
+    function copyCommCode() {
+      const code = document.getElementById('comm-card-code').textContent.trim();
+      navigator.clipboard.writeText(code);
+      alert('Code copied: ' + code);
+    }
+
+    function render() {
+      if (!activeUsername) return;
+      const acc = currentAcc();
+
+      document.getElementById('main-balance').textContent = formatCommaSpace(acc.balance);
+      document.getElementById('commission-balance').textContent = formatCommaSpace(acc.commissionBalance);
+      document.getElementById('total-deposited-label').textContent = Number(acc.totalDeposited).toLocaleString();
+      document.getElementById('tx-count').textContent = String(acc.history.length);
+
+      // 1. Mob Cash Balance Bar
+      const denom = Math.max(1, acc.maxBalanceRef, acc.balance);
+      const balPct = Math.max(0, Math.min(100, (acc.balance / denom) * 100));
+      document.getElementById('balance-bar').style.width = balPct.toFixed(1) + '%';
+      document.getElementById('balance-pct-text').textContent = Math.round(balPct) + '%';
+
+      // 2. Withdraw Progress Bar
+      const cap = acc.totalDeposited;
+      const wdPct = cap > 0 ? Math.max(0, Math.min(100, (acc.totalWithdrawn / cap) * 100)) : 0;
+      document.getElementById('withdraw-bar').style.width = wdPct.toFixed(1) + '%';
+      document.getElementById('withdraw-fill-text').textContent =
+        `${Number(acc.totalWithdrawn).toLocaleString()} / ${Number(cap).toLocaleString()} LKR`;
+
+      const list = document.getElementById('history-items');
+      if (!acc.history.length) {
+        list.innerHTML = '<div class="text-center py-4 text-slate-400">No transactions yet.</div>';
+      } else {
+        list.innerHTML = acc.history.map(item => `
+          <div class="rounded-xl bg-[#f8fafc] border border-slate-200/70 p-3 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-slate-900">
+                ${item.type} • ID: ${item.userId}
+              </div>
+              <div class="text-[11px] text-slate-500">
+                ${item.code !== '-' ? 'Code: ' + item.code + ' • ' : ''}Com: +${item.commEarned.toLocaleString()} LKR • ${item.time}
+              </div>
+            </div>
+            <div class="font-extrabold ${item.sign === '-' ? 'text-rose-600' : 'text-emerald-600'}">
+              ${item.sign}${item.amount.toLocaleString()} LKR
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const commList = document.getElementById('comm-history-list');
+      if (!acc.commHistory.length) {
+        commList.innerHTML = '<div class="text-center py-4 text-slate-400">No commission records yet.</div>';
+      } else {
+        commList.innerHTML = acc.commHistory.map(c => {
+          if (c.isRequestCard) {
+            return `
+              <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-amber-900">Code: ${c.code}</span>
+                  <span class="font-extrabold text-slate-900">Rs. ${Number(c.amount).toLocaleString()}</span>
+                </div>
+                <div class="text-[11px] text-slate-700 font-semibold">
+                  Mobcash ID: ${c.mobcashId} • ${c.time}
+                </div>
+                <div class="text-[11px] text-amber-800 font-medium">
+                  ලැබුණු Code එක Manager වෙත යවා withdrawal එක ලබා ගන්න.
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="rounded-xl bg-[#f8fafc] border border-slate-200/70 p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-slate-900">${c.title}</div>
+                <div class="text-[11px] text-slate-500">${c.sub}</div>
+              </div>
+              <div class="font-extrabold shrink-0 ${c.positive ? 'text-emerald-600' : 'text-amber-700'}">
+                ${c.amountText}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    checkAuth();
+    render();
+  </script>
+</body>
+</html>
