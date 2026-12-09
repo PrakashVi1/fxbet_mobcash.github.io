@@ -614,7 +614,6 @@
         return;
       }
 
-      // Player account එකෙන් withdraw amount එක අඩු කිරීමට අවශ්‍ය නම්:
       if (typeof window.updateUserBalanceInFirebase === 'function') {
         const ok = await window.updateUserBalanceInFirebase(userId, -amount);
         if (!ok) {
@@ -790,6 +789,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import { getFirestore, doc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -798,11 +798,12 @@
       projectId: "fxbet-c1ef2",
       storageBucket: "fxbet-c1ef2.firebasestorage.app",
       messagingSenderId: "256623145530",
-      appId: "1:256623145530:web:dbae2ca16c4785dfa53b03",
-      measurementId: "G-7ZY5Y1VVBC"
+      appId: "1:256623145530:web:d6ca12a1d50bc374a53b03",
+      measurementId: "G-VWCE91CDM5"
     };
 
     const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
     const firestoreDb = getFirestore(app);
 
     window.updateUserBalanceInFirebase = async (userId, deltaAmount) => {
