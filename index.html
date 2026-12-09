@@ -110,7 +110,7 @@
         <!-- Dropdown Menu for Three Lines (☰) -->
         <div id="top-menu" class="hidden absolute top-14 left-4 z-30 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 space-y-1">
           <button type="button" onclick="openCommissionView()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-700 flex items-center justify-between">
-            <span>Mobcash Comition</span>
+            <span>Mobcash Commission</span>
             <span class="text-xs text-blue-600">5% / 2%</span>
           </button>
           <div class="h-px bg-slate-100 mx-2"></div>
@@ -143,15 +143,15 @@
             <button type="button" onclick="closeCommissionView()" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg">
               ← Back
             </button>
-            <span class="text-xs font-bold text-slate-500">MOBCASH COMITION</span>
+            <span class="text-xs font-bold text-slate-500">MOBCASH COMMISSION</span>
           </div>
 
           <div class="rounded-xl bg-[#f4f5f7] border border-slate-200/80 p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs sm:text-sm font-extrabold text-emerald-700">
-              Deposit Comition = 5%
+              Deposit Commission = 5%
             </div>
             <div class="text-xs sm:text-sm font-extrabold text-blue-700">
-              Withdraw Comition = 2%
+              Withdraw Commission = 2%
             </div>
           </div>
 
@@ -169,7 +169,7 @@
           </div>
 
           <button type="button" onclick="toggleCommRequestForm()" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition">
-            Comition Withdrowl Request
+            Commission Withdrawal Request
           </button>
 
           <div id="comm-req-box" class="hidden pt-2 border-t border-slate-100 space-y-3">
@@ -307,7 +307,7 @@
                   class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#6b9e2b]" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Deposit Amount (LKR) • +5% Comition</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Deposit Amount (LKR) • +5% Commission</label>
                 <input type="number" id="dep-amt" required min="10" step="10" placeholder="1000"
                   class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#6b9e2b]" />
               </div>
@@ -512,8 +512,8 @@
       const isDep = mode === 'deposit';
       document.getElementById('action-panel').classList.remove('hidden');
       document.getElementById('panel-title').textContent = isDep
-        ? 'FXBET MOB CASH — Deposit (5% Comition)'
-        : 'FXBET MOB CASH — Withdraw (2% Comition)';
+        ? 'FXBET MOB CASH — Deposit (5% Commission)'
+        : 'FXBET MOB CASH — Withdraw (2% Commission)';
       document.getElementById('form-deposit').classList.toggle('hidden', !isDep);
       document.getElementById('form-withdraw').classList.toggle('hidden', isDep);
     }
@@ -539,19 +539,28 @@
       const userId = document.getElementById('dep-uid').value.trim();
       const amount = Number(document.getElementById('dep-amt').value);
 
+      if (!userId || !amount || amount <= 0) {
+        alert('කරුණාකර නිවැරදි User ID සහ Amount ඇතුළත් කරන්න.');
+        return;
+      }
+
       if (amount > acc.balance) {
         alert('Mob Cash Balance මදි!');
         return;
+      }
+
+      if (typeof window.updateUserBalanceInFirebase === 'function') {
+        const ok = await window.updateUserBalanceInFirebase(userId, amount);
+        if (!ok) {
+          alert('Firebase database එක update කිරීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.');
+          return;
+        }
       }
 
       const commEarned = amount * 0.05;
       acc.balance -= amount;
       acc.totalDeposited += amount;
       acc.commissionBalance += commEarned;
-
-      if (typeof window.updateUserBalanceInFirebase === 'function') {
-        await window.updateUserBalanceInFirebase(userId, amount);
-      }
 
       const tx = {
         id: 'DEP-' + Math.floor(10000 + Math.random() * 90000),
@@ -567,7 +576,7 @@
       acc.history.unshift(tx);
       acc.commHistory.unshift({
         isRequestCard: false,
-        title: `Deposit Comition (5%) • ID: ${userId}`,
+        title: `Deposit Commission (5%) • ID: ${userId}`,
         sub: `On LKR ${amount.toLocaleString()} • ${tx.time}`,
         amountText: `+${commEarned.toLocaleString()} LKR`,
         positive: true
@@ -581,7 +590,7 @@
     }
 
     // Withdraw -> Blocked if no deposits; Cannot exceed totalDeposited; Adds to Balance (+), fills Withdraw Bar, +2% Commission
-    function submitWithdraw(e) {
+    async function submitWithdraw(e) {
       e.preventDefault();
       const acc = currentAcc();
       const code = document.getElementById('wd-code').value.trim().toUpperCase();
@@ -603,6 +612,15 @@
           `Remaining Allowed Withdraw: ${Math.max(0, remainingAllowance).toLocaleString()} LKR`
         );
         return;
+      }
+
+      // Player account එකෙන් withdraw amount එක අඩු කිරීමට අවශ්‍ය නම්:
+      if (typeof window.updateUserBalanceInFirebase === 'function') {
+        const ok = await window.updateUserBalanceInFirebase(userId, -amount);
+        if (!ok) {
+          alert('Firebase database එක update කිරීමට නොහැකි වුණා. නැවත උත්සාහ කරන්න.');
+          return;
+        }
       }
 
       const commEarned = amount * 0.02;
@@ -628,7 +646,7 @@
       acc.history.unshift(tx);
       acc.commHistory.unshift({
         isRequestCard: false,
-        title: `Withdraw Comition (2%) • Code: ${code}`,
+        title: `Withdraw Commission (2%) • Code: ${code}`,
         sub: `On LKR ${amount.toLocaleString()} • ${tx.time}`,
         amountText: `+${commEarned.toLocaleString()} LKR`,
         positive: true
@@ -641,7 +659,6 @@
       alert(`Withdraw Success!\n+${amount.toLocaleString()} LKR to Balance\nWithdrawn: ${acc.totalWithdrawn.toLocaleString()} / ${acc.totalDeposited.toLocaleString()} LKR\n+${commEarned.toLocaleString()} LKR (2%) added to Commission.`);
     }
 
-    // Commission Withdrawal Request (Allowed only when balance & request >= 10,000)
     function submitCommRequest(e) {
       e.preventDefault();
       const acc = currentAcc();
@@ -699,13 +716,11 @@
       document.getElementById('total-deposited-label').textContent = Number(acc.totalDeposited).toLocaleString();
       document.getElementById('tx-count').textContent = String(acc.history.length);
 
-      // 1. Mob Cash Balance Bar
       const denom = Math.max(1, acc.maxBalanceRef, acc.balance);
       const balPct = Math.max(0, Math.min(100, (acc.balance / denom) * 100));
       document.getElementById('balance-bar').style.width = balPct.toFixed(1) + '%';
       document.getElementById('balance-pct-text').textContent = Math.round(balPct) + '%';
 
-      // 2. Withdraw Progress Bar
       const cap = acc.totalDeposited;
       const wdPct = cap > 0 ? Math.max(0, Math.min(100, (acc.totalWithdrawn / cap) * 100)) : 0;
       document.getElementById('withdraw-bar').style.width = wdPct.toFixed(1) + '%';
@@ -790,13 +805,15 @@
     const app = initializeApp(firebaseConfig);
     const firestoreDb = getFirestore(app);
 
-    window.updateUserBalanceInFirebase = async (userId, amount) => {
+    window.updateUserBalanceInFirebase = async (userId, deltaAmount) => {
       try {
         await setDoc(doc(firestoreDb, "users", userId), {
-          balance: increment(amount)
+          balance: increment(deltaAmount)
         }, { merge: true });
+        return true;
       } catch (err) {
         console.error("Firebase update error:", err);
+        return false;
       }
     };
   </script>
