@@ -280,11 +280,11 @@
               <button type="button" onclick="closeForm()" class="text-xs font-semibold text-slate-400 hover:text-slate-700">✕</button>
             </div>
 
-            <!-- Deposit by User ID -> Pending until Admin Confirms on Telegram -->
+            <!-- Deposit by User ID -> Instant credit to game site balance via Firebase -->
             <form id="form-deposit" onsubmit="submitDeposit(event)" class="space-y-3">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Player User ID</label>
-                <input type="text" id="dep-uid" required placeholder="Enter User ID"
+                <input type="text" id="dep-uid" required placeholder="Enter Player ID (e.g. FX_123456789)"
                   class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#6b9e2b]" />
               </div>
               <div>
@@ -297,8 +297,11 @@
                 <input type="number" id="dep-amt" required min="1" step="any" placeholder="1000"
                   class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#6b9e2b]" />
               </div>
+              <p class="text-[11px] text-slate-500 font-semibold leading-relaxed">
+                Player ID + Amount ඇතුළත් කළ විගස game site balance එකට මුදල් credit වේ. Code / Pending නැත.
+              </p>
               <button type="submit" class="w-full btn-deposit-green py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white">
-                Send Deposit Request (Pending → Telegram Confirm)
+                Deposit Now (Instant to Game Balance)
               </button>
             </form>
 
@@ -710,10 +713,12 @@
             return;
           }
 
-          // Player main site already deducted balance when generating the code.
-          // Only mark withdrawalCodes/{code} as used — do NOT decrement users.balance again.
-          if (typeof window.markWithdrawalCodeUsedInFirebase === 'function') {
-            await window.markWithdrawalCodeUsedInFirebase(tx.code, tx.userId, tx.amount);
+          if (typeof window.updateUserBalanceInFirebase === 'function') {
+            const ok = await window.updateUserBalanceInFirebase(tx.userId, -tx.amount);
+            if (!ok) {
+              alert('Firebase database එක update කිරීමට නොහැකි වුණා.');
+              return;
+            }
           }
 
           acc.balance += tx.amount;
@@ -900,7 +905,7 @@
       }
     }
 
-    // Deposit -> Generates Deposit Code in FX<first><last>-<balance>-FX format, Creates Pending transaction & sends to Telegram TX Bot
+    // Deposit -> Instant: deduct agent balance + credit player game balance in Firebase (no code / no pending)
     async function submitDeposit(e) {
       e.preventDefault();
       const acc = currentAcc();
@@ -918,34 +923,73 @@
       }
 
       const commEarned = amount * 0.05;
-      const depositCode = buildDepositCode(userId, acc.balance);
       const tx = {
         id: 'DEP-' + Math.floor(10000 + Math.random() * 90000),
         type: 'Deposit',
         sign: '-',
         userId,
-        code: depositCode,
+        code: '-',
         amount,
         commEarned,
-        status: 'Pending',
+        status: 'Successful',
         tgMessageId: null,
         time: new Date().toLocaleTimeString()
       };
 
-      acc.history.unshift(tx);
-      save();
-
-      try {
-        tx.tgMessageId = await sendTelegramTxRequestWithButtons(tx, activeUsername);
-        save();
-        document.getElementById('status-note').textContent = `Deposit ${tx.id} Pending (Sent to Telegram)`;
-        alert(`Deposit Request Sent (Pending)!\nID: ${tx.id}\nAdmin Telegram එකෙන් Confirm කළ පසු Deposit Code එක පෙනෙනු ඇත.`);
-      } catch (err) {
-        console.error(err);
-        document.getElementById('status-note').textContent = `Deposit ${tx.id} Pending (Telegram send error)`;
-        alert('Transaction එක Pending ලෙස සටහන් වුණා, නමුත් Telegram Bot වෙත යැවීමේදී ගැටලුවක් ඇති වුණා.');
+      // Credit player balance on game site (Firebase users/{userId})
+      if (typeof window.updateUserBalanceInFirebase === 'function') {
+        const ok = await window.updateUserBalanceInFirebase(userId, amount);
+        if (!ok) {
+          alert('Firebase එකට player balance credit කිරීමට නොහැකි වුණා. Internet / Rules පරීක්ෂා කරන්න.');
+          return;
+        }
+      } else {
+        alert('Firebase තවම load වී නැත. තත්පර 2ක් රැඳී නැවත උත්සාහ කරන්න.');
+        return;
       }
 
+      // Deduct agent mob-cash + commission
+      const nextBal = acc.balance - amount;
+      acc.balance = Math.abs(nextBal) < 1e-9 ? 0 : nextBal;
+      acc.totalDeposited += amount;
+      acc.commissionBalance += commEarned;
+      acc.history.unshift(tx);
+      acc.commHistory.unshift({
+        isRequestCard: false,
+        title: `Deposit Commission (5%) • ID: ${userId}`,
+        sub: `On LKR ${amount.toLocaleString()} • ${tx.time}`,
+        amountText: `+${commEarned.toLocaleString()} LKR`,
+        positive: true
+      });
+      save();
+
+      // Optional Telegram info (no Confirm buttons)
+      try {
+        const lines = [
+          '🟢 *INSTANT DEPOSIT SUCCESS*',
+          `• *Request ID:* \`${tx.id}\``,
+          `• *Agent User:* \`${activeUsername}\``,
+          `• *Player User ID:* \`${userId}\``,
+          `• *Amount:* *${Number(amount).toLocaleString()} LKR*`,
+          `• *Commission (5%):* +${Number(commEarned).toLocaleString()} LKR`,
+          `• *Status:* Successful ✅`,
+          `• *Time:* ${tx.time}`
+        ].join('\n');
+        await fetch(`${TG_TX_API_BASE}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: TG_ADMIN_CHAT_ID,
+            text: lines,
+            parse_mode: 'Markdown'
+          })
+        });
+      } catch (err) {
+        console.warn('Telegram notify failed (deposit already successful):', err);
+      }
+
+      document.getElementById('status-note').textContent = `Deposit ${tx.id} → Successful (Player credited)`;
+      alert(`Deposit Successful!\nPlayer ID: ${userId}\nAmount: ${amount.toLocaleString()} LKR\nGame site balance එකට credit විය.`);
       e.target.reset();
     }
 
@@ -1098,20 +1142,14 @@
 
           let codeDisplay = '';
           if (item.type === 'Deposit') {
-            if (st === 'Pending') {
-              codeDisplay = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Code: Pending</span> • `;
-            } else if (st === 'Successful') {
-              codeDisplay = `
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">
-                  <span>Code: ${item.code}</span>
-                  <button type="button" onclick="copyDepositCode('${item.code}', this)" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold leading-none">
-                    Copy
-                  </button>
-                </span> • `;
+            if (st === 'Successful') {
+              codeDisplay = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Instant Credit</span> • `;
+            } else if (st === 'Pending') {
+              codeDisplay = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Pending</span> • `;
             } else {
-              codeDisplay = `<span class="text-rose-600 font-semibold">Code: Rejected</span> • `;
+              codeDisplay = `<span class="text-rose-600 font-semibold">Rejected</span> • `;
             }
-          } else if (item.code !== '-') {
+          } else if (item.code && item.code !== '-') {
             codeDisplay = `Code: ${item.code} • `;
           }
 
@@ -1217,10 +1255,9 @@
 
     window.createDepositCodeInFirebase = async (code, userId, amount) => {
       try {
-        const cleanCode = String(code || '').trim().toUpperCase();
-        await setDoc(doc(firestoreDb, "depositCodes", cleanCode), {
-          code: cleanCode,
-          userId: String(userId || '').trim(),
+        await setDoc(doc(firestoreDb, "depositCodes", code), {
+          code,
+          userId,
           amount: Number(amount),
           used: false,
           createdAt: new Date().toISOString()
@@ -1228,26 +1265,6 @@
         return true;
       } catch (err) {
         console.error("Firebase deposit code error:", err);
-        return false;
-      }
-    };
-
-    // Mark player withdrawal code as completed (balance already deducted on main site)
-    window.markWithdrawalCodeUsedInFirebase = async (code, userId, amount) => {
-      try {
-        const cleanCode = String(code || '').trim().toUpperCase();
-        if (!cleanCode) return false;
-        await setDoc(doc(firestoreDb, "withdrawalCodes", cleanCode), {
-          code: cleanCode,
-          userId: String(userId || ''),
-          amount: Number(amount) || 0,
-          status: 'Successful',
-          used: true,
-          usedAt: new Date().toISOString()
-        }, { merge: true });
-        return true;
-      } catch (err) {
-        console.error("Firebase withdrawal code error:", err);
         return false;
       }
     };
