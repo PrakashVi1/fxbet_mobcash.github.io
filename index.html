@@ -305,27 +305,23 @@
               </button>
             </form>
 
-            <!-- Withdraw by Code -> Pending until Admin Confirms on Telegram -->
+            <!-- Withdraw by Code + Player ID only (amount from Firebase withdrawal code) -->
             <form id="form-withdraw" onsubmit="submitWithdraw(event)" class="hidden space-y-3">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Withdrawal Code</label>
-                <input type="text" id="wd-code" required placeholder="Enter Withdrawal Code"
+                <input type="text" id="wd-code" required placeholder="FX-WD-XXXXXX"
                   class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-bold uppercase text-slate-900 focus:outline-none focus:border-[#2196f3]" />
               </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">User ID</label>
-                  <input type="text" id="wd-uid" required placeholder="User ID"
-                    class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#2196f3]" />
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">Amount (LKR) • +2% Com</label>
-                  <input type="number" id="wd-amt" required min="1" step="any" placeholder="1000"
-                    class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#2196f3]" />
-                </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Player User ID</label>
+                <input type="text" id="wd-uid" required placeholder="Enter Player ID"
+                  class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-[#2196f3]" />
               </div>
+              <p class="text-[11px] text-slate-500 font-semibold leading-relaxed">
+                Amount Firebase code එකෙන් auto ගනී. Confirm / Reject නැත — කෙලින්ම Successful.
+              </p>
               <button type="submit" class="w-full btn-withdraw-blue py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white">
-                Send Withdraw Request (Pending → Telegram Confirm)
+                Withdraw Now (Instant)
               </button>
             </form>
           </div>
@@ -993,16 +989,47 @@
       e.target.reset();
     }
 
-    // Withdraw -> Creates Pending transaction & sends to Telegram TX Bot with Confirm / Reject buttons
+    // Withdraw -> Code + Player ID only. Amount from Firebase withdrawalCodes. Instant (no Confirm/Reject).
     async function submitWithdraw(e) {
       e.preventDefault();
       const acc = currentAcc();
       const code = document.getElementById('wd-code').value.trim().toUpperCase();
       const userId = document.getElementById('wd-uid').value.trim();
-      const amount = Number(document.getElementById('wd-amt').value);
+
+      if (!code || !userId) {
+        alert('Withdrawal Code සහ Player User ID ඇතුළත් කරන්න.');
+        return;
+      }
 
       if (acc.totalDeposited <= 0) {
-        alert('මුලින්ම Confirmed Deposits සිදු වන තුරු Withdraw කිරීමට නොහැක!');
+        alert('මුලින්ම Deposits සිදු වන තුරු Withdraw කිරීමට නොහැක!');
+        return;
+      }
+
+      if (typeof window.getWithdrawalCodeFromFirebase !== 'function') {
+        alert('Firebase තවම load වී නැත. තත්පර 2ක් රැඳී නැවත උත්සාහ කරන්න.');
+        return;
+      }
+
+      const codeData = await window.getWithdrawalCodeFromFirebase(code);
+      if (!codeData) {
+        alert('Withdrawal Code හමු නොවුණා. Player code generate කර ඇතිදැයි පරීක්ෂා කරන්න.');
+        return;
+      }
+      if (codeData.used === true || codeData.status === 'Successful') {
+        alert('මෙම Withdrawal Code එක දැනටමත් use කර ඇත.');
+        return;
+      }
+
+      const codeUser = String(codeData.userId || '').trim();
+      if (codeUser && codeUser.toLowerCase() !== userId.toLowerCase()) {
+        alert('Player ID එක මෙම code එකට ගැලපෙන්නේ නැත.');
+        return;
+      }
+
+      const amount = Number(codeData.amount);
+      if (!amount || amount <= 0) {
+        alert('Code එකේ amount වලංගු නැත.');
         return;
       }
 
@@ -1012,9 +1039,19 @@
           `Withdraw කරන්න බැහැ! Deposit කර ඇති මුදලට වඩා වැඩියි.\n` +
           `Total Deposited: ${acc.totalDeposited.toLocaleString()} LKR\n` +
           `Already Withdrawn: ${acc.totalWithdrawn.toLocaleString()} LKR\n` +
-          `Remaining Allowed Withdraw: ${Math.max(0, remainingAllowance).toLocaleString()} LKR`
+          `Remaining Allowed: ${Math.max(0, remainingAllowance).toLocaleString()} LKR\n` +
+          `Requested: ${amount.toLocaleString()} LKR`
         );
         return;
+      }
+
+      // Mark code used first
+      if (typeof window.markWithdrawalCodeUsedInFirebase === 'function') {
+        const marked = await window.markWithdrawalCodeUsedInFirebase(code, userId, amount);
+        if (!marked) {
+          alert('Firebase හි code mark කිරීමට නොහැකි වුණා.');
+          return;
+        }
       }
 
       const commEarned = amount * 0.02;
@@ -1026,25 +1063,54 @@
         code,
         amount,
         commEarned,
-        status: 'Pending',
+        status: 'Successful',
         tgMessageId: null,
         time: new Date().toLocaleTimeString()
       };
 
+      acc.balance += amount;
+      acc.totalWithdrawn += amount;
+      acc.commissionBalance += commEarned;
+      if (acc.balance > acc.maxBalanceRef) acc.maxBalanceRef = acc.balance;
+
       acc.history.unshift(tx);
+      acc.commHistory.unshift({
+        isRequestCard: false,
+        title: `Withdraw Commission (2%) • Code: ${code}`,
+        sub: `On LKR ${amount.toLocaleString()} • ${tx.time}`,
+        amountText: `+${commEarned.toLocaleString()} LKR`,
+        positive: true
+      });
       save();
 
+      // Info-only Telegram (no buttons)
       try {
-        tx.tgMessageId = await sendTelegramTxRequestWithButtons(tx, activeUsername);
-        save();
-        document.getElementById('status-note').textContent = `Withdraw ${tx.id} Pending (Sent to Telegram)`;
-        alert(`Withdraw Request Sent (Pending)!\nID: ${tx.id}\nAdmin Telegram එකෙන් Confirm කළ පසු Balance සහ Commission update වේ.`);
+        const lines = [
+          '🔵 *INSTANT WITHDRAW SUCCESS*',
+          `• *Request ID:* \`${tx.id}\``,
+          `• *Agent User:* \`${activeUsername}\``,
+          `• *Player User ID:* \`${userId}\``,
+          `• *Withdrawal Code:* \`${code}\``,
+          `• *Amount:* *${Number(amount).toLocaleString()} LKR*`,
+          `• *Commission (2%):* +${Number(commEarned).toLocaleString()} LKR`,
+          `• *Status:* Successful ✅`,
+          `• *Time:* ${tx.time}`
+        ].join('\n');
+        await fetch(`${TG_TX_API_BASE}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: TG_ADMIN_CHAT_ID,
+            text: lines,
+            parse_mode: 'Markdown'
+          })
+        });
       } catch (err) {
-        console.error(err);
-        document.getElementById('status-note').textContent = `Withdraw ${tx.id} Pending (Telegram send error)`;
-        alert('Transaction එක Pending ලෙස සටහන් වුණා, නමුත් Telegram Bot වෙත යැවීමේදී ගැටලුවක් ඇති වුණා.');
+        console.warn('Telegram notify failed (withdraw already successful):', err);
       }
 
+      document.getElementById('status-note').textContent = `Withdraw ${tx.id} → Successful`;
+      alert(`Withdraw Successful!\nCode: ${code}\nPlayer: ${userId}\nAmount: ${amount.toLocaleString()} LKR`);
       e.target.reset();
     }
 
@@ -1225,7 +1291,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getFirestore, doc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBS3fg1PttKXIRnFx9x0K2xOShZ_aRWuWM",
@@ -1255,9 +1321,10 @@
 
     window.createDepositCodeInFirebase = async (code, userId, amount) => {
       try {
-        await setDoc(doc(firestoreDb, "depositCodes", code), {
-          code,
-          userId,
+        const cleanCode = String(code || '').trim().toUpperCase();
+        await setDoc(doc(firestoreDb, "depositCodes", cleanCode), {
+          code: cleanCode,
+          userId: String(userId || '').trim(),
           amount: Number(amount),
           used: false,
           createdAt: new Date().toISOString()
@@ -1265,6 +1332,37 @@
         return true;
       } catch (err) {
         console.error("Firebase deposit code error:", err);
+        return false;
+      }
+    };
+
+    window.getWithdrawalCodeFromFirebase = async (code) => {
+      try {
+        const cleanCode = String(code || '').trim().toUpperCase();
+        const snap = await getDoc(doc(firestoreDb, "withdrawalCodes", cleanCode));
+        if (!snap.exists()) return null;
+        return snap.data();
+      } catch (err) {
+        console.error("Firebase get withdrawal code error:", err);
+        return null;
+      }
+    };
+
+    window.markWithdrawalCodeUsedInFirebase = async (code, userId, amount) => {
+      try {
+        const cleanCode = String(code || '').trim().toUpperCase();
+        if (!cleanCode) return false;
+        await setDoc(doc(firestoreDb, "withdrawalCodes", cleanCode), {
+          code: cleanCode,
+          userId: String(userId || ''),
+          amount: Number(amount) || 0,
+          status: 'Successful',
+          used: true,
+          usedAt: new Date().toISOString()
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Firebase withdrawal code error:", err);
         return false;
       }
     };
