@@ -73,16 +73,40 @@
       </form>
 
       <div class="pt-2 border-t border-slate-100 text-center space-y-3">
-        <button type="button" onclick="toggleRegisterNotice()" class="text-xs font-semibold text-slate-500 hover:text-blue-600 underline">
-          Register
+        <button type="button" onclick="toggleRegisterPanel()" class="text-xs font-semibold text-slate-500 hover:text-blue-600 underline">
+          Register New Agent
         </button>
 
-        <div id="register-notice" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5 text-center">
-          <p class="text-xs font-bold text-slate-800">Contact to Manager</p>
-          <p class="text-[11px] text-slate-500">New agent account registration is handled by the Manager.</p>
-          <button type="button" onclick="contactManagerAction()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-            Contact to Manager
+        <div id="register-panel" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-3 text-left">
+          <p class="text-xs font-extrabold text-slate-800 text-center">Agent Registration</p>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Username *</label>
+            <input type="text" id="reg-user" placeholder="Choose username"
+              class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Password *</label>
+            <input type="password" id="reg-pass" placeholder="Min 4 characters"
+              class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Display Name</label>
+            <input type="text" id="reg-name" placeholder="Optional"
+              class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Phone</label>
+            <input type="tel" id="reg-phone" placeholder="Optional"
+              class="w-full rounded-xl bg-white border border-slate-300 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
+          </div>
+          <p id="reg-error" class="hidden text-center text-xs font-bold text-rose-600"></p>
+          <p id="reg-ok" class="hidden text-center text-xs font-bold text-emerald-700"></p>
+          <button type="button" onclick="handleAgentRegister()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            Create Agent Account
           </button>
+          <p class="text-[10px] text-slate-500 text-center leading-relaxed">
+            Register වූ පසු Admin panel එකේ පේනවා. Balance Admin විසින් set කළ හැක.
+          </p>
         </div>
       </div>
     </div>
@@ -381,18 +405,23 @@
     function makeAccount(initialBalance, maxRef) {
       return {
         balance: initialBalance,
-        maxBalanceRef: maxRef,
+        maxBalanceRef: maxRef || Math.max(100000, initialBalance),
         totalDeposited: 0,
         totalWithdrawn: 0,
         commissionBalance: 0,
         history: [],
-        commHistory: []
+        commHistory: [],
+        status: 'active',
+        displayName: '',
+        phone: '',
+        eposId: 'FX-' + Math.floor(1000000 + Math.random() * 9000000),
+        password: ''
       };
     }
 
     let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
       accounts: {
-        '2000': makeAccount(100000, 100000)
+        '2000': Object.assign(makeAccount(100000, 100000), { password: '123', displayName: 'Default Agent' })
       }
     };
 
@@ -401,10 +430,12 @@
     let tgSalaryOffset = Number(localStorage.getItem(OFFSET_SALARY_KEY) || '0');
 
     function getAccount(username) {
-      if (!db.accounts[username]) {
-        db.accounts[username] = makeAccount(0, 100000);
+      const key = String(username || '').trim();
+      if (!key) return makeAccount(0, 100000);
+      if (!db.accounts[key]) {
+        db.accounts[key] = makeAccount(0, 100000);
       }
-      return db.accounts[username];
+      return db.accounts[key];
     }
 
     function currentAcc() {
@@ -414,6 +445,43 @@
     function save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       render();
+      // Push active agent snapshot to Firebase for Admin panel
+      if (activeUsername && window.syncAgentToFirebase) {
+        const acc = getAccount(activeUsername);
+        window.syncAgentToFirebase(activeUsername, {
+          username: activeUsername,
+          password: acc.password || '',
+          balance: Number(acc.balance) || 0,
+          maxBalanceRef: Number(acc.maxBalanceRef) || 100000,
+          totalDeposited: Number(acc.totalDeposited) || 0,
+          totalWithdrawn: Number(acc.totalWithdrawn) || 0,
+          commissionBalance: Number(acc.commissionBalance) || 0,
+          status: acc.status || 'active',
+          displayName: acc.displayName || '',
+          phone: acc.phone || '',
+          eposId: acc.eposId || '',
+          history: Array.isArray(acc.history) ? acc.history.slice(0, 50) : [],
+          commHistory: Array.isArray(acc.commHistory) ? acc.commHistory.slice(0, 50) : []
+        });
+      }
+    }
+
+    function applyAgentRemote(username, data) {
+      if (!data) return;
+      const acc = getAccount(username);
+      if (typeof data.balance === 'number') acc.balance = Number(data.balance);
+      if (typeof data.maxBalanceRef === 'number') acc.maxBalanceRef = Number(data.maxBalanceRef);
+      if (typeof data.totalDeposited === 'number') acc.totalDeposited = Number(data.totalDeposited);
+      if (typeof data.totalWithdrawn === 'number') acc.totalWithdrawn = Number(data.totalWithdrawn);
+      if (typeof data.commissionBalance === 'number') acc.commissionBalance = Number(data.commissionBalance);
+      if (data.status) acc.status = data.status;
+      if (data.displayName != null) acc.displayName = data.displayName;
+      if (data.phone != null) acc.phone = data.phone;
+      if (data.eposId) acc.eposId = data.eposId;
+      if (data.password) acc.password = data.password;
+      if (Array.isArray(data.history)) acc.history = data.history;
+      if (Array.isArray(data.commHistory)) acc.commHistory = data.commHistory;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     }
 
     function checkAuth() {
@@ -422,30 +490,172 @@
       document.getElementById('app-screen').classList.toggle('hidden', !loggedIn);
       if (loggedIn) {
         document.getElementById('active-user-tag').textContent = `User: ${activeUsername}`;
+        const acc = getAccount(activeUsername);
+        const eposEl = document.getElementById('epos-id');
+        if (eposEl && acc.eposId) eposEl.textContent = acc.eposId;
       }
     }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       const u = document.getElementById('login-user').value.trim();
       const p = document.getElementById('login-pass').value.trim();
       const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
+      errEl.textContent = 'Not Found';
 
+      if (!u || !p) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      // Legacy default agent
       if (u === '2000' && p === '123') {
-        errEl.classList.add('hidden');
-        activeUsername = u;
+        const acc = getAccount('2000');
+        acc.password = '123';
+        if (!acc.balance && acc.balance !== 0) acc.balance = 100000;
+        activeUsername = '2000';
         sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
-        getAccount(activeUsername);
         e.target.reset();
         checkAuth();
         save();
-      } else {
-        errEl.classList.remove('hidden');
+        return;
       }
+
+      // Local cache first
+      const local = db.accounts[u];
+      if (local && String(local.password) === String(p)) {
+        if (local.status === 'blocked') {
+          errEl.textContent = 'Account blocked by Admin';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        activeUsername = u;
+        sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
+        e.target.reset();
+        checkAuth();
+        // Refresh from Firebase
+        if (window.loadAgentFromFirebase) {
+          const remote = await window.loadAgentFromFirebase(u);
+          if (remote) {
+            if (remote.status === 'blocked') {
+              activeUsername = '';
+              sessionStorage.removeItem(SESSION_USER_KEY);
+              errEl.textContent = 'Account blocked by Admin';
+              errEl.classList.remove('hidden');
+              checkAuth();
+              return;
+            }
+            applyAgentRemote(u, remote);
+          }
+        }
+        save();
+        return;
+      }
+
+      // Firebase login
+      if (window.loadAgentFromFirebase) {
+        const remote = await window.loadAgentFromFirebase(u);
+        if (remote && String(remote.password || '') === String(p)) {
+          if (remote.status === 'blocked') {
+            errEl.textContent = 'Account blocked by Admin';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          applyAgentRemote(u, remote);
+          activeUsername = u;
+          sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
+          e.target.reset();
+          checkAuth();
+          save();
+          return;
+        }
+      }
+
+      errEl.classList.remove('hidden');
     }
 
-    function toggleRegisterNotice() {
-      document.getElementById('register-notice').classList.toggle('hidden');
+    function toggleRegisterPanel() {
+      document.getElementById('register-panel').classList.toggle('hidden');
+    }
+
+    async function handleAgentRegister() {
+      const u = document.getElementById('reg-user').value.trim();
+      const p = document.getElementById('reg-pass').value.trim();
+      const name = document.getElementById('reg-name').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const err = document.getElementById('reg-error');
+      const ok = document.getElementById('reg-ok');
+      err.classList.add('hidden');
+      ok.classList.add('hidden');
+
+      if (!u || u.length < 3) {
+        err.textContent = 'Username අවම අකුරු 3ක් විය යුතුය';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!p || p.length < 4) {
+        err.textContent = 'Password අවම අකුරු 4ක් විය යුතුය';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (u === '2000' || u.toLowerCase() === 'admin') {
+        err.textContent = 'මෙම username භාවිතා කළ නොහැක';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      if (window.loadAgentFromFirebase) {
+        const existing = await window.loadAgentFromFirebase(u);
+        if (existing) {
+          err.textContent = 'Username දැනටමත් තිබේ';
+          err.classList.remove('hidden');
+          return;
+        }
+      }
+      if (db.accounts[u] && db.accounts[u].password) {
+        err.textContent = 'Username දැනටමත් තිබේ';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const acc = makeAccount(0, 100000);
+      acc.password = p;
+      acc.displayName = name || u;
+      acc.phone = phone;
+      acc.status = 'active';
+      db.accounts[u] = acc;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+      if (window.syncAgentToFirebase) {
+        const synced = await window.syncAgentToFirebase(u, {
+          username: u,
+          password: p,
+          balance: 0,
+          maxBalanceRef: 100000,
+          totalDeposited: 0,
+          totalWithdrawn: 0,
+          commissionBalance: 0,
+          status: 'active',
+          displayName: acc.displayName,
+          phone,
+          eposId: acc.eposId,
+          history: [],
+          commHistory: []
+        });
+        if (!synced) {
+          err.textContent = 'Firebase save අසාර්ථකයි. Rules / Internet පරීක්ෂා කරන්න.';
+          err.classList.remove('hidden');
+          return;
+        }
+      }
+
+      ok.textContent = 'Register සාර්ථකයි! දැන් Login කරන්න.';
+      ok.classList.remove('hidden');
+      document.getElementById('reg-user').value = '';
+      document.getElementById('reg-pass').value = '';
+      document.getElementById('reg-name').value = '';
+      document.getElementById('reg-phone').value = '';
     }
 
     function contactManagerAction() {
@@ -541,7 +751,11 @@
       document.getElementById('history-panel').classList.toggle('hidden');
     }
 
-    function refreshBalance() {
+    async function refreshBalance() {
+      if (activeUsername && window.loadAgentFromFirebase) {
+        const remote = await window.loadAgentFromFirebase(activeUsername);
+        if (remote) applyAgentRemote(activeUsername, remote);
+      }
       const acc = currentAcc();
       pollTelegramTxCallbacks();
       pollTelegramSalaryCallbacks();
@@ -1291,7 +1505,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getFirestore, doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBS3fg1PttKXIRnFx9x0K2xOShZ_aRWuWM",
@@ -1304,13 +1518,14 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
+    try { getAnalytics(app); } catch (_) {}
     const firestoreDb = getFirestore(app);
 
     window.updateUserBalanceInFirebase = async (userId, deltaAmount) => {
       try {
-        await setDoc(doc(firestoreDb, "users", userId), {
-          balance: increment(deltaAmount)
+        await setDoc(doc(firestoreDb, "users", String(userId)), {
+          balance: increment(Number(deltaAmount) || 0),
+          updatedAt: serverTimestamp()
         }, { merge: true });
         return true;
       } catch (err) {
@@ -1366,6 +1581,60 @@
         return false;
       }
     };
+
+    // ===== Agent accounts (Admin panel + Mob Cash) =====
+    window.syncAgentToFirebase = async (username, data) => {
+      try {
+        const key = String(username || '').trim();
+        if (!key) return false;
+        await setDoc(doc(firestoreDb, "agents", key), {
+          ...data,
+          username: key,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("syncAgentToFirebase:", err);
+        return false;
+      }
+    };
+
+    window.loadAgentFromFirebase = async (username) => {
+      try {
+        const key = String(username || '').trim();
+        if (!key) return null;
+        const snap = await getDoc(doc(firestoreDb, "agents", key));
+        return snap.exists() ? snap.data() : null;
+      } catch (err) {
+        console.error("loadAgentFromFirebase:", err);
+        return null;
+      }
+    };
+
+    // Seed default agent 2000 into Firebase once
+    (async () => {
+      try {
+        const snap = await getDoc(doc(firestoreDb, "agents", "2000"));
+        if (!snap.exists()) {
+          await setDoc(doc(firestoreDb, "agents", "2000"), {
+            username: "2000",
+            password: "123",
+            balance: 100000,
+            maxBalanceRef: 100000,
+            totalDeposited: 0,
+            totalWithdrawn: 0,
+            commissionBalance: 0,
+            status: "active",
+            displayName: "Default Agent",
+            phone: "",
+            eposId: "FX-1185658",
+            history: [],
+            commHistory: [],
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        }
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>
