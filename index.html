@@ -35,9 +35,38 @@
     .btn-withdraw-blue:active {
       transform: scale(0.98);
     }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="w-full min-h-dvh bg-[#eef1f5] flex justify-center">
+
+  <!-- CUSTOM BEAUTIFUL MESSAGE CARD MODAL -->
+  <div id="custom-msg-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="custom-msg-card" class="animate-pop-in w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+      <div id="msg-card-top-bar" class="h-2 w-full bg-emerald-500"></div>
+      <div class="p-6 text-center space-y-4">
+        <div id="msg-card-icon-wrap" class="mx-auto w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-3xl shadow-xs border border-emerald-100">
+          ✅
+        </div>
+        <div class="space-y-1.5">
+          <h3 id="msg-card-title" class="text-lg font-extrabold text-slate-900 tracking-tight">Success</h3>
+          <div id="msg-card-body" class="text-xs sm:text-sm font-semibold text-slate-600 leading-relaxed whitespace-pre-line bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70">
+            Transaction completed.
+          </div>
+        </div>
+        <button type="button" id="msg-card-ok-btn" onclick="closeMessageCard()"
+          class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-extrabold text-sm tracking-wide shadow-sm transition">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- LOGIN SCREEN -->
   <div id="login-screen" class="w-full max-w-md min-h-dvh bg-[#eef1f5] flex flex-col justify-center p-5">
@@ -132,7 +161,7 @@
         </button>
 
         <!-- Dropdown Menu for Three Lines (☰) -->
-        <div id="top-menu" class="hidden absolute top-14 left-4 z-30 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 space-y-1">
+        <div id="top-menu" class="hidden absolute top-14 left-4 z-30 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 space-y-1">
           <button type="button" onclick="openCommissionView()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-700 flex items-center justify-between">
             <span>Mobcash Commission</span>
             <span id="menu-comm-rates" class="text-xs text-blue-600">5% / 2%</span>
@@ -141,6 +170,10 @@
             <span>Master Summary</span>
             <span class="text-[10px] font-extrabold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">MASTER</span>
           </button>
+          <button type="button" onclick="openChangePasswordView()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-800 hover:bg-slate-100 flex items-center justify-between">
+            <span>Change Password</span>
+            <span class="text-xs text-slate-500">🔑</span>
+          </button>
           <div class="h-px bg-slate-100 mx-2"></div>
           <button type="button" onclick="handleLogout()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-rose-600 hover:bg-rose-50 flex items-center justify-between">
             <span>Logout</span>
@@ -148,6 +181,51 @@
           </button>
         </div>
       </header>
+
+      <!-- CHANGE PASSWORD VIEW -->
+      <section id="change-password-view" class="hidden p-4 space-y-4">
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="closeChangePasswordView()" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg">
+              ← Back
+            </button>
+            <span class="text-xs font-extrabold uppercase tracking-wide text-slate-500">Security</span>
+          </div>
+
+          <div class="text-center space-y-1 pt-1">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 text-2xl border border-blue-100">
+              🔑
+            </div>
+            <h2 class="text-lg font-extrabold text-slate-900">Change Password</h2>
+            <p class="text-xs text-slate-500 font-semibold">ඔබගේ ගිණුමේ මුරපදය වෙනස් කරන්න</p>
+          </div>
+
+          <form id="change-pass-form" onsubmit="handleChangePassword(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Current Password (පැරණි මුරපදය)</label>
+              <input type="password" id="cp-current" required placeholder="Enter current password"
+                class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">New Password (නව මුරපදය)</label>
+              <input type="password" id="cp-new" required minlength="3" placeholder="Enter new password"
+                class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Confirm New Password (නැවත ඇතුළත් කරන්න)</label>
+              <input type="password" id="cp-confirm" required minlength="3" placeholder="Re-enter new password"
+                class="w-full rounded-xl bg-[#f8fafc] border border-slate-300 px-3.5 py-3 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600" />
+            </div>
+
+            <button type="submit" id="cp-submit-btn"
+              class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-extrabold text-sm tracking-wide shadow-sm transition">
+              Update Password
+            </button>
+          </form>
+        </div>
+      </section>
 
       <!-- TOP UP FULL PAGE (Master Agent only) -->
       <section id="topup-page" class="hidden p-4 space-y-4 min-h-[70dvh]">
@@ -576,6 +654,60 @@
     const TG_SALARY_BOT_TOKEN = '9175223319:REPLACE_WITH_SALARY_BOT_TOKEN';
     const TG_SALARY_API_BASE = `https://api.telegram.org/bot${TG_SALARY_BOT_TOKEN}`;
 
+    // ===== CUSTOM BEAUTIFUL MESSAGE CARD SYSTEM =====
+    function showMessageCard(title, message, type = 'success') {
+      const modal = document.getElementById('custom-msg-modal');
+      const topBar = document.getElementById('msg-card-top-bar');
+      const iconWrap = document.getElementById('msg-card-icon-wrap');
+      const titleEl = document.getElementById('msg-card-title');
+      const bodyEl = document.getElementById('msg-card-body');
+      const okBtn = document.getElementById('msg-card-ok-btn');
+
+      if (!modal) return;
+
+      const styles = {
+        success: {
+          bar: 'bg-emerald-500',
+          iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+          icon: '✅',
+          btn: 'bg-emerald-600 hover:bg-emerald-700 text-white'
+        },
+        error: {
+          bar: 'bg-rose-500',
+          iconBg: 'bg-rose-50 text-rose-600 border-rose-100',
+          icon: '⚠️',
+          btn: 'bg-rose-600 hover:bg-rose-700 text-white'
+        },
+        warning: {
+          bar: 'bg-amber-500',
+          iconBg: 'bg-amber-50 text-amber-600 border-amber-100',
+          icon: '⏳',
+          btn: 'bg-amber-500 hover:bg-amber-600 text-slate-900'
+        },
+        info: {
+          bar: 'bg-blue-600',
+          iconBg: 'bg-blue-50 text-blue-600 border-blue-100',
+          icon: '💳',
+          btn: 'bg-blue-600 hover:bg-blue-700 text-white'
+        }
+      };
+
+      const cfg = styles[type] || styles.info;
+      topBar.className = `h-2 w-full ${cfg.bar}`;
+      iconWrap.className = `mx-auto w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-xs border ${cfg.iconBg}`;
+      iconWrap.textContent = cfg.icon;
+      titleEl.textContent = title;
+      bodyEl.textContent = message;
+      okBtn.className = `w-full py-3.5 rounded-2xl active:scale-[0.98] font-extrabold text-sm tracking-wide shadow-sm transition ${cfg.btn}`;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeMessageCard() {
+      const modal = document.getElementById('custom-msg-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
     function buildDepositCode(userId, balanceValue) {
       const cleanId = String(userId || '').trim();
       const firstChar = cleanId.charAt(0).toUpperCase() || 'X';
@@ -593,11 +725,11 @@
         commissionBalance: 0,
         history: [],
         commHistory: [],
-        monthlyCommission: {}, // { 'YYYY-MM': amount earned that month }
+        monthlyCommission: {},
         status: 'active',
-        role: 'sub', // 'master' | 'sub' — Master Summary only for master
+        role: 'sub',
         parentMasterId: '',
-        lastMonthlyShareKey: '', // master: last settled month key e.g. 2026-11
+        lastMonthlyShareKey: '',
         displayName: '',
         phone: '',
         eposId: 'FX-' + Math.floor(1000000 + Math.random() * 9000000),
@@ -634,7 +766,6 @@
         const acc = accounts[uname];
         if (!acc) return;
         if (isMasterAgent(acc)) return;
-        // Prefer subs linked to this master via parentMasterId; if none linked, show unassigned subs too for master overview
         const parent = String(acc.parentMasterId || '').toLowerCase();
         if (parent && parent !== masterName) return;
         list.push({ username: uname, acc: acc });
@@ -649,7 +780,6 @@
         const mc = row.acc.monthlyCommission || {};
         total += Number(mc[monthK] || 0);
       });
-      // Fallback: if no monthly buckets, use portion of commissionBalance (display only, not for payout)
       return Number(total.toFixed(2));
     }
 
@@ -678,14 +808,10 @@
       const today = new Date();
       const isFirstDay = today.getDate() === 1;
       const prevKey = previousMonthKey(today);
-      const thisKey = monthKey(today);
 
-      // Sum previous month sub commissions
       let subTotal = sumSubMonthlyCommission(prevKey);
 
-      // If no monthly data for prev month, optionally use current total commissions of subs as estimate only when manual
       if (subTotal <= 0 && forceManual) {
-        // sum all monthlyCommission values for prevKey already 0 — try any month keys matching
         getAllSubAgents().forEach(function (row) {
           const mc = row.acc.monthlyCommission || {};
           Object.keys(mc).forEach(function (k) {
@@ -738,12 +864,12 @@
       }
     }
 
-
     function isMasterAgent(acc) {
       if (!acc) return false;
       const role = String(acc.role || 'sub').toLowerCase();
       return role === 'master' || role === 'admin';
     }
+
     function getCommissionRates(acc) {
       if (isMasterAgent(acc)) {
         return { deposit: 0.08, withdraw: 0.03, depositPct: '8%', withdrawPct: '3%' };
@@ -779,14 +905,13 @@
       }
     }
 
-
     let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
       accounts: {
         '2000': Object.assign(makeAccount(100000, 100000), { password: '123', displayName: 'Default Sub Agent', role: 'sub' }),
         'Prakash': Object.assign(makeAccount(100000, 100000), { password: '12345', displayName: 'Prakash Master', role: 'master' })
       }
     };
-    // Prakash = Master; everyone else defaults to Sub if no role
+
     if (db.accounts) {
       if (!db.accounts['Prakash']) {
         db.accounts['Prakash'] = Object.assign(makeAccount(100000, 100000), {
@@ -825,7 +950,6 @@
     function save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       render();
-      // Push active agent snapshot to Firebase for Admin panel
       if (activeUsername && window.syncAgentToFirebase) {
         const acc = getAccount(activeUsername);
         window.syncAgentToFirebase(activeUsername, {
@@ -901,67 +1025,7 @@
         return;
       }
 
-      // Master account Prakash
-      if ((u === 'Prakash' || u.toLowerCase() === 'prakash') && p === '12345') {
-        const acc = getAccount('Prakash');
-        acc.password = '12345';
-        acc.role = 'master';
-        acc.displayName = acc.displayName || 'Prakash Master';
-        if (!acc.balance && acc.balance !== 0) acc.balance = 100000;
-        activeUsername = 'Prakash';
-        sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
-        e.target.reset();
-        checkAuth();
-        save();
-        return;
-      }
-
-      // Legacy default agent (Sub)
-      if (u === '2000' && p === '123') {
-        const acc = getAccount('2000');
-        acc.password = '123';
-        acc.role = 'sub';
-        if (!acc.balance && acc.balance !== 0) acc.balance = 100000;
-        activeUsername = '2000';
-        sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
-        e.target.reset();
-        checkAuth();
-        save();
-        return;
-      }
-
-      // Local cache first
-      const local = db.accounts[u];
-      if (local && String(local.password) === String(p)) {
-        if (local.status === 'blocked') {
-          errEl.textContent = 'This Account Block Login Agin';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        activeUsername = u;
-        sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
-        e.target.reset();
-        checkAuth();
-        // Refresh from Firebase
-        if (window.loadAgentFromFirebase) {
-          const remote = await window.loadAgentFromFirebase(u);
-          if (remote) {
-            if (remote.status === 'blocked') {
-              activeUsername = '';
-              sessionStorage.removeItem(SESSION_USER_KEY);
-              errEl.textContent = 'This Account Block Login Agin';
-              errEl.classList.remove('hidden');
-              checkAuth();
-              return;
-            }
-            applyAgentRemote(u, remote);
-          }
-        }
-        save();
-        return;
-      }
-
-      // Firebase login
+      // Check Firebase first for updated passwords
       if (window.loadAgentFromFirebase) {
         const remote = await window.loadAgentFromFirebase(u);
         if (remote && String(remote.password || '') === String(p)) {
@@ -978,6 +1042,51 @@
           save();
           return;
         }
+      }
+
+      // Local cache check
+      const local = db.accounts[u];
+      if (local && String(local.password) === String(p)) {
+        if (local.status === 'blocked') {
+          errEl.textContent = 'This Account Block Login Agin';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        activeUsername = u;
+        sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
+        e.target.reset();
+        checkAuth();
+        save();
+        return;
+      }
+
+      // Master account Prakash fallback
+      if ((u === 'Prakash' || u.toLowerCase() === 'prakash') && p === (db.accounts['Prakash']?.password || '12345')) {
+        const acc = getAccount('Prakash');
+        acc.password = acc.password || '12345';
+        acc.role = 'master';
+        acc.displayName = acc.displayName || 'Prakash Master';
+        if (!acc.balance && acc.balance !== 0) acc.balance = 100000;
+        activeUsername = 'Prakash';
+        sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
+        e.target.reset();
+        checkAuth();
+        save();
+        return;
+      }
+
+      // Legacy default agent (Sub) fallback
+      if (u === '2000' && p === (db.accounts['2000']?.password || '123')) {
+        const acc = getAccount('2000');
+        acc.password = acc.password || '123';
+        acc.role = 'sub';
+        if (!acc.balance && acc.balance !== 0) acc.balance = 100000;
+        activeUsername = '2000';
+        sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
+        e.target.reset();
+        checkAuth();
+        save();
+        return;
       }
 
       errEl.classList.remove('hidden');
@@ -1032,7 +1141,7 @@
       acc.displayName = name || u;
       acc.phone = phone;
       acc.status = 'active';
-      acc.role = 'sub'; // New agents are Sub Agents (5% commission) — no Master Summary
+      acc.role = 'sub';
       db.accounts[u] = acc;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 
@@ -1066,6 +1175,84 @@
       document.getElementById('reg-pass').value = '';
       document.getElementById('reg-name').value = '';
       document.getElementById('reg-phone').value = '';
+    }
+
+    // ===== CHANGE PASSWORD VIEW & HANDLER =====
+    function hideAllMainViews() {
+      document.getElementById('main-dashboard').classList.add('hidden');
+      document.getElementById('commission-view').classList.add('hidden');
+      document.getElementById('master-summary-view').classList.add('hidden');
+      document.getElementById('topup-page').classList.add('hidden');
+      document.getElementById('change-password-view').classList.add('hidden');
+    }
+
+    function openChangePasswordView() {
+      document.getElementById('top-menu').classList.add('hidden');
+      hideAllMainViews();
+      document.getElementById('change-pass-form').reset();
+      document.getElementById('change-password-view').classList.remove('hidden');
+    }
+
+    function closeChangePasswordView() {
+      document.getElementById('change-password-view').classList.add('hidden');
+      document.getElementById('main-dashboard').classList.remove('hidden');
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const acc = currentAcc();
+      const currentPass = document.getElementById('cp-current').value.trim();
+      const newPass = document.getElementById('cp-new').value.trim();
+      const confirmPass = document.getElementById('cp-confirm').value.trim();
+      const btn = document.getElementById('cp-submit-btn');
+
+      if (!currentPass || !newPass || !confirmPass) {
+        showMessageCard('Error', 'කරුණාකර සියලුම කොටස් පුරවන්න.', 'error');
+        return;
+      }
+
+      if (String(acc.password || '') !== String(currentPass)) {
+        showMessageCard('Wrong Password', 'පැරණි මුරපදය (Current Password) වැරදියි!', 'error');
+        return;
+      }
+
+      if (newPass.length < 3) {
+        showMessageCard('Invalid Password', 'නව මුරපදය අවම වශයෙන් අකුරු 3ක් හෝ ඊට වැඩි විය යුතුය.', 'error');
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        showMessageCard('Mismatch', 'නව මුරපදය සහ Confirm Password එක සමාන නැත.', 'error');
+        return;
+      }
+
+      if (newPass === currentPass) {
+        showMessageCard('Notice', 'නව මුරපදය පැරණි මුරපදයට වඩා වෙනස් විය යුතුය.', 'warning');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+
+      acc.password = newPass;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+
+      if (activeUsername && window.syncAgentToFirebase) {
+        await window.syncAgentToFirebase(activeUsername, {
+          password: newPass
+        });
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Update Password';
+      e.target.reset();
+      closeChangePasswordView();
+      document.getElementById('status-note').textContent = 'Password updated successfully';
+      showMessageCard(
+        'Password Updated!',
+        `ඔබගේ මුරපදය සාර්ථකව වෙනස් කරන ලදී.\nUser: ${activeUsername}`,
+        'success'
+      );
     }
 
     const TRC20_WALLET = 'TBkjVrzyNN3y4k6b4u6TViAQSheVqPqi1X';
@@ -1151,11 +1338,11 @@
 
     function startTopUpPaymentTimer() {
       if (!isMasterAgent(currentAcc())) {
-        alert('You Sub Agent');
+        showMessageCard('Access Denied', 'You Sub Agent', 'error');
         return;
       }
       clearTopUpTimers();
-      topUpSecondsLeft = 15 * 60; // 15 minutes
+      topUpSecondsLeft = 15 * 60;
       const timerBox = document.getElementById('topup-timer-box');
       const timerText = document.getElementById('topup-timer-text');
       const successSec = document.getElementById('topup-success-section');
@@ -1169,7 +1356,6 @@
       }
       if (timerText) timerText.textContent = formatMmSs(topUpSecondsLeft);
 
-      // Show Successful button; hide pending/final until clicked
       const pendingBox = document.getElementById('topup-pending-box');
       const finalOk = document.getElementById('topup-final-ok');
       const goHome = document.getElementById('topup-go-home-btn');
@@ -1201,7 +1387,7 @@
 
     function confirmTopUpSuccessful() {
       if (!isMasterAgent(currentAcc())) {
-        alert('You Sub Agent');
+        showMessageCard('Access Denied', 'You Sub Agent', 'error');
         return;
       }
       const succBtn = document.getElementById('topup-successful-btn');
@@ -1219,7 +1405,6 @@
       if (finalOk) finalOk.classList.add('hidden');
       if (goHome) goHome.classList.add('hidden');
 
-      // Pending 3–5 minutes (random between 180–300 sec)
       topUpPendingLeft = 180 + Math.floor(Math.random() * 121);
       if (pendingText) pendingText.textContent = 'Pending...';
       if (pendingTimer) pendingTimer.textContent = formatMmSs(topUpPendingLeft);
@@ -1247,6 +1432,7 @@
       closeTopUpNotice();
       closeCommissionView();
       closeMasterSummary();
+      closeChangePasswordView();
       closeForm();
       const page = document.getElementById('topup-page');
       if (page) page.classList.add('hidden');
@@ -1256,7 +1442,6 @@
     }
 
     function contactManagerAction() {
-      // kept for compatibility
       toggleTopUpNotice();
     }
 
@@ -1265,6 +1450,7 @@
       closeTopUpNotice();
       closeCommissionView();
       closeMasterSummary();
+      closeChangePasswordView();
       closeForm();
       activeUsername = '';
       sessionStorage.removeItem(SESSION_USER_KEY);
@@ -1273,9 +1459,8 @@
 
     function toggleTopUpNotice() {
       document.getElementById('top-menu').classList.add('hidden');
-      // Master Agent only
       if (!isMasterAgent(currentAcc())) {
-        alert('You Sub Agent');
+        showMessageCard('Access Denied', 'You Sub Agent', 'error');
         document.getElementById('status-note').textContent = 'You Sub Agent — Top Up locked';
         return;
       }
@@ -1284,14 +1469,11 @@
 
     function openTopUpPage() {
       if (!isMasterAgent(currentAcc())) {
-        alert('You Sub Agent');
+        showMessageCard('Access Denied', 'You Sub Agent', 'error');
         return;
       }
       resetTopUpUi();
-      document.getElementById('main-dashboard').classList.add('hidden');
-      document.getElementById('commission-view').classList.add('hidden');
-      const ms = document.getElementById('master-summary-view');
-      if (ms) ms.classList.add('hidden');
+      hideAllMainViews();
       document.getElementById('topup-page').classList.remove('hidden');
       document.getElementById('status-note').textContent = 'Top Up page';
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1318,11 +1500,7 @@
 
     function openCommissionView() {
       document.getElementById('top-menu').classList.add('hidden');
-      document.getElementById('main-dashboard').classList.add('hidden');
-      const ms = document.getElementById('master-summary-view');
-      if (ms) ms.classList.add('hidden');
-      const tp = document.getElementById('topup-page');
-      if (tp) tp.classList.add('hidden');
+      hideAllMainViews();
       document.getElementById('commission-view').classList.remove('hidden');
       render();
     }
@@ -1336,14 +1514,11 @@
       document.getElementById('top-menu').classList.add('hidden');
       const acc = currentAcc();
       if (!isMasterAgent(acc)) {
-        alert('You Sub Agent');
+        showMessageCard('Access Denied', 'You Sub Agent', 'error');
         document.getElementById('status-note').textContent = 'You Sub Agent — Master Summary locked';
         return;
       }
-      document.getElementById('main-dashboard').classList.add('hidden');
-      document.getElementById('commission-view').classList.add('hidden');
-      const tp = document.getElementById('topup-page');
-      if (tp) tp.classList.add('hidden');
+      hideAllMainViews();
       document.getElementById('master-summary-view').classList.remove('hidden');
       renderMasterSummary();
       refreshMasterSubAgents();
@@ -1371,7 +1546,6 @@
       setTxt('ms-dep-count', String(depN));
       setTxt('ms-wd-count', String(wdN));
 
-      // Sub agents list + incomes
       const subs = getAllSubAgents();
       let subCommTotal = 0;
       subs.forEach(function (row) {
@@ -1443,6 +1617,7 @@
         positive: true
       });
       save();
+      showMessageCard('Commission Added', '+10,000 LKR Commission Balance එකට එකතු විය.', 'success');
     }
 
     function fillFullBalanceDeposit() {
@@ -1454,14 +1629,19 @@
       const acc = currentAcc();
       document.getElementById('top-menu').classList.add('hidden');
       if (mode === 'withdraw' && acc.totalDeposited <= 0) {
-        alert('මුලින්ම Confirmed Deposits සිදු වන තුරු Withdraw කිරීමට නොහැක! කරුණාකර Deposit සිදු කර Confirm කරගන්න.');
+        showMessageCard(
+          'Withdraw Not Allowed',
+          'මුලින්ම Confirmed Deposits සිදු වන තුරු Withdraw කිරීමට නොහැක!\nකරුණාකර Deposit සිදු කර Confirm කරගන්න.',
+          'warning'
+        );
         return;
       }
       const isDep = mode === 'deposit';
+      const rates = getCommissionRates(acc);
       document.getElementById('action-panel').classList.remove('hidden');
       document.getElementById('panel-title').textContent = isDep
-        ? 'FXBET MOB CASH — Deposit (5% Commission)'
-        : 'FXBET MOB CASH — Withdraw (2% Commission)';
+        ? `FXBET MOB CASH — Deposit (${rates.depositPct} Commission)`
+        : `FXBET MOB CASH — Withdraw (${rates.withdrawPct} Commission)`;
       document.getElementById('form-deposit').classList.toggle('hidden', !isDep);
       document.getElementById('form-withdraw').classList.toggle('hidden', isDep);
     }
@@ -1483,7 +1663,11 @@
       pollTelegramTxCallbacks();
       pollTelegramSalaryCallbacks();
       render();
-      alert('Mob Cash Balance: ' + formatCommaSpace(acc.balance) + ' LKR');
+      showMessageCard(
+        'Balance Refreshed',
+        `Mob Cash Balance:\n${formatCommaSpace(acc.balance)} LKR`,
+        'info'
+      );
     }
 
     async function copyDepositCode(code, btnEl) {
@@ -1511,49 +1695,8 @@
           }, 1500);
         }
       } catch (err) {
-        alert('Copy කිරීමට නොහැකි වුණා: ' + code);
+        showMessageCard('Copy Failed', 'Copy කිරීමට නොහැකි වුණා: ' + code, 'error');
       }
-    }
-
-    async function sendTelegramTxRequestWithButtons(tx, agentUsername) {
-      const isDeposit = tx.type === 'Deposit';
-      const lines = [
-        isDeposit ? '🟢 *NEW DEPOSIT REQUEST*' : '🔵 *NEW WITHDRAW REQUEST*',
-        `• *Request ID:* \`${tx.id}\``,
-        `• *Agent User:* \`${agentUsername}\``,
-        `• *Player User ID:* \`${tx.userId}\``,
-        isDeposit ? `• *Deposit Code:* \`${tx.code}\`` : `• *Withdrawal Code:* \`${tx.code}\``,
-        `• *Amount:* *${Number(tx.amount).toLocaleString()} LKR*`,
-        `• *Commission (${isDeposit ? (isMasterAgent(getAccount(agentUsername)) ? '8%' : '5%') : (isMasterAgent(getAccount(agentUsername)) ? '3%' : '2%')}):* +${Number(tx.commEarned).toLocaleString()} LKR`,
-        `• *Status:* Pending`,
-        `• *Time:* ${tx.time}`
-      ].filter(Boolean).join('\n');
-
-      const replyMarkup = {
-        inline_keyboard: [
-          [
-            { text: '✅ Confirm', callback_data: `CONFIRM:${agentUsername}:${tx.id}` },
-            { text: '❌ Reject', callback_data: `REJECT:${agentUsername}:${tx.id}` }
-          ]
-        ]
-      };
-
-      const res = await fetch(`${TG_TX_API_BASE}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: TG_ADMIN_CHAT_ID,
-          text: lines,
-          parse_mode: 'Markdown',
-          reply_markup: replyMarkup
-        })
-      });
-
-      const data = await res.json();
-      if (!data.ok) {
-        throw new Error(data.description || 'Telegram TX sendMessage failed');
-      }
-      return data.result.message_id;
     }
 
     async function answerTelegramBotCallback(apiBase, callbackQueryId, text, showAlert = false) {
@@ -1620,7 +1763,7 @@
           if (typeof window.createDepositCodeInFirebase === 'function') {
             const codeSaved = await window.createDepositCodeInFirebase(tx.code, tx.userId, tx.amount);
             if (!codeSaved) {
-              alert('Firebase database එකේ Deposit Code එක save කිරීමට නොහැකි වුණා.');
+              showMessageCard('Database Error', 'Firebase database එකේ Deposit Code එක save කිරීමට නොහැකි වුණා.', 'error');
               return;
             }
           }
@@ -1650,7 +1793,7 @@
           if (typeof window.updateUserBalanceInFirebase === 'function') {
             const ok = await window.updateUserBalanceInFirebase(tx.userId, -tx.amount);
             if (!ok) {
-              alert('Firebase database එක update කිරීමට නොහැකි වුණා.');
+              showMessageCard('Database Error', 'Firebase database එක update කිරීමට නොහැකි වුණා.', 'error');
               return;
             }
           }
@@ -1712,12 +1855,9 @@
             );
           }
         }
-      } catch (err) {
-        // Silent background polling
-      }
+      } catch (err) {}
     }
 
-    // Send Agent Commission / Salary Withdrawal Request to Telegram Bot (9175223319)
     async function sendTelegramSalaryRequestWithButtons(reqItem, agentUsername) {
       const lines = [
         '💼 *MOB CASH COMMISSION WITHDRAWAL REQUEST*',
@@ -1835,12 +1975,10 @@
             );
           }
         }
-      } catch (err) {
-        // Silent background polling
-      }
+      } catch (err) {}
     }
 
-    // Deposit -> Instant: deduct agent balance + credit player game balance in Firebase (no code / no pending)
+    // Deposit -> Instant
     async function submitDeposit(e) {
       e.preventDefault();
       const acc = currentAcc();
@@ -1848,12 +1986,12 @@
       const amount = Number(document.getElementById('dep-amt').value);
 
       if (!userId || !amount || amount <= 0) {
-        alert('කරුණාකර නිවැරදි User ID සහ Amount ඇතුළත් කරන්න.');
+        showMessageCard('Invalid Input', 'කරුණාකර නිවැරදි User ID සහ Amount ඇතුළත් කරන්න.', 'error');
         return;
       }
 
       if (amount > acc.balance + 1e-9) {
-        alert('Mob Cash Balance මදි!');
+        showMessageCard('Insufficient Balance', `Mob Cash Balance මදි!\nAvailable: ${formatCommaSpace(acc.balance)} LKR`, 'error');
         return;
       }
 
@@ -1873,19 +2011,17 @@
         time: new Date().toLocaleTimeString()
       };
 
-      // Credit player balance on game site (Firebase users/{userId})
       if (typeof window.updateUserBalanceInFirebase === 'function') {
         const ok = await window.updateUserBalanceInFirebase(userId, amount);
         if (!ok) {
-          alert('Firebase එකට player balance credit කිරීමට නොහැකි වුණා. Internet / Rules පරීක්ෂා කරන්න.');
+          showMessageCard('Connection Error', 'Firebase එකට player balance credit කිරීමට නොහැකි වුණා. Internet / Rules පරීක්ෂා කරන්න.', 'error');
           return;
         }
       } else {
-        alert('Firebase තවම load වී නැත. තත්පර 2ක් රැඳී නැවත උත්සාහ කරන්න.');
+        showMessageCard('Please Wait', 'Firebase තවම load වී නැත. තත්පර 2ක් රැඳී නැවත උත්සාහ කරන්න.', 'warning');
         return;
       }
 
-      // Deduct agent mob-cash + commission
       const nextBal = acc.balance - amount;
       acc.balance = Math.abs(nextBal) < 1e-9 ? 0 : nextBal;
       acc.totalDeposited += amount;
@@ -1901,7 +2037,6 @@
       });
       save();
 
-      // Optional Telegram info (no Confirm buttons)
       try {
         const lines = [
           '🟢 *INSTANT DEPOSIT SUCCESS*',
@@ -1927,11 +2062,15 @@
       }
 
       document.getElementById('status-note').textContent = `Deposit ${tx.id} → Successful (Player credited)`;
-      alert(`Deposit Successful!\nPlayer ID: ${userId}\nAmount: ${amount.toLocaleString()} LKR\nGame site balance එකට credit විය.`);
+      showMessageCard(
+        'Deposit Successful!',
+        `TX ID: ${tx.id}\nPlayer ID: ${userId}\nAmount: ${amount.toLocaleString()} LKR\nCommission: +${commEarned.toLocaleString()} LKR\n\nGame site balance එකට credit විය.`,
+        'success'
+      );
       e.target.reset();
     }
 
-    // Withdraw -> Code + Player ID only. Amount from Firebase withdrawalCodes. Instant (no Confirm/Reject).
+    // Withdraw -> Instant
     async function submitWithdraw(e) {
       e.preventDefault();
       const acc = currentAcc();
@@ -1939,59 +2078,56 @@
       const userId = document.getElementById('wd-uid').value.trim();
 
       if (!code || !userId) {
-        alert('Withdrawal Code සහ Player User ID ඇතුළත් කරන්න.');
+        showMessageCard('Missing Fields', 'Withdrawal Code සහ Player User ID ඇතුළත් කරන්න.', 'error');
         return;
       }
 
       if (acc.totalDeposited <= 0) {
-        alert('මුලින්ම Deposits සිදු වන තුරු Withdraw කිරීමට නොහැක!');
+        showMessageCard('Withdraw Restricted', 'මුලින්ම Deposits සිදු වන තුරු Withdraw කිරීමට නොහැක!', 'warning');
         return;
       }
 
       if (typeof window.getWithdrawalCodeFromFirebase !== 'function') {
-        alert('Firebase තවම load වී නැත. තත්පර 2ක් රැඳී නැවත උත්සාහ කරන්න.');
+        showMessageCard('Please Wait', 'Firebase තවම load වී නැත. තත්පර 2ක් රැඳී නැවත උත්සාහ කරන්න.', 'warning');
         return;
       }
 
       const codeData = await window.getWithdrawalCodeFromFirebase(code);
       if (!codeData) {
-        alert('Withdrawal Code හමු නොවුණා. Player code generate කර ඇතිදැයි පරීක්ෂා කරන්න.');
+        showMessageCard('Code Not Found', 'Withdrawal Code හමු නොවුණා. Player code generate කර ඇතිදැයි පරීක්ෂා කරන්න.', 'error');
         return;
       }
       if (codeData.used === true || codeData.status === 'Successful') {
-        alert('මෙම Withdrawal Code එක දැනටමත් use කර ඇත.');
+        showMessageCard('Already Used', 'මෙම Withdrawal Code එක දැනටමත් use කර ඇත.', 'error');
         return;
       }
 
       const codeUser = String(codeData.userId || '').trim();
       if (codeUser && codeUser.toLowerCase() !== userId.toLowerCase()) {
-        alert('Player ID එක මෙම code එකට ගැලපෙන්නේ නැත.');
+        showMessageCard('ID Mismatch', 'Player ID එක මෙම code එකට ගැලපෙන්නේ නැත.', 'error');
         return;
       }
 
       const amount = Number(codeData.amount);
       if (!amount || amount <= 0) {
-        alert('Code එකේ amount වලංගු නැත.');
+        showMessageCard('Invalid Code', 'Code එකේ amount වලංගු නැත.', 'error');
         return;
       }
 
       const remainingAllowance = acc.totalDeposited - acc.totalWithdrawn;
       if (amount > remainingAllowance + 1e-9) {
-        alert(
-          `Withdraw කරන්න බැහැ! Deposit කර ඇති මුදලට වඩා වැඩියි.\n` +
-          `Total Deposited: ${acc.totalDeposited.toLocaleString()} LKR\n` +
-          `Already Withdrawn: ${acc.totalWithdrawn.toLocaleString()} LKR\n` +
-          `Remaining Allowed: ${Math.max(0, remainingAllowance).toLocaleString()} LKR\n` +
-          `Requested: ${amount.toLocaleString()} LKR`
+        showMessageCard(
+          'Limit Exceeded',
+          `Deposit කර ඇති මුදලට වඩා වැඩියි!\n\nTotal Deposited: ${acc.totalDeposited.toLocaleString()} LKR\nAlready Withdrawn: ${acc.totalWithdrawn.toLocaleString()} LKR\nRemaining Allowed: ${Math.max(0, remainingAllowance).toLocaleString()} LKR\nRequested: ${amount.toLocaleString()} LKR`,
+          'error'
         );
         return;
       }
 
-      // Mark code used first
       if (typeof window.markWithdrawalCodeUsedInFirebase === 'function') {
         const marked = await window.markWithdrawalCodeUsedInFirebase(code, userId, amount);
         if (!marked) {
-          alert('Firebase හි code mark කිරීමට නොහැකි වුණා.');
+          showMessageCard('Database Error', 'Firebase හි code mark කිරීමට නොහැකි වුණා.', 'error');
           return;
         }
       }
@@ -2028,7 +2164,6 @@
       });
       save();
 
-      // Info-only Telegram (no buttons)
       try {
         const lines = [
           '🔵 *INSTANT WITHDRAW SUCCESS*',
@@ -2055,11 +2190,15 @@
       }
 
       document.getElementById('status-note').textContent = `Withdraw ${tx.id} → Successful`;
-      alert(`Withdraw Successful!\nCode: ${code}\nPlayer: ${userId}\nAmount: ${amount.toLocaleString()} LKR`);
+      showMessageCard(
+        'Withdraw Successful!',
+        `TX ID: ${tx.id}\nCode: ${code}\nPlayer ID: ${userId}\nAmount: ${amount.toLocaleString()} LKR\nCommission: +${commEarned.toLocaleString()} LKR`,
+        'success'
+      );
       e.target.reset();
     }
 
-    // Commission Withdrawal Request -> Pending + "පැය 24ක් තුළ salary වැටෙනු ඇත" notice + Telegram Bot 9175223319
+    // Commission Withdrawal Request
     async function submitCommRequest(e) {
       e.preventDefault();
       const acc = currentAcc();
@@ -2067,17 +2206,29 @@
       const reqAmount = Number(document.getElementById('comm-req-amt').value);
 
       if (acc.commissionBalance < 10000) {
-        alert('Commission Withdrawal Request දැමීමට අවම Commission Balance එක Rs. 10,000 හෝ ඊට වැඩි විය යුතුය.');
+        showMessageCard(
+          'Minimum Not Reached',
+          'Commission Withdrawal Request දැමීමට අවම Commission Balance එක Rs. 10,000 හෝ ඊට වැඩි විය යුතුය.',
+          'warning'
+        );
         return;
       }
 
       if (!reqAmount || reqAmount < 10000) {
-        alert('අවම Commission Withdrawal මුදල Rs. 10,000 හෝ ඊට වැඩි විය යුතුය.');
+        showMessageCard(
+          'Invalid Amount',
+          'අවම Commission Withdrawal මුදල Rs. 10,000 හෝ ඊට වැඩි විය යුතුය.',
+          'error'
+        );
         return;
       }
 
       if (reqAmount > acc.commissionBalance) {
-        alert(`Commission Balance මදි! දැනට ඇති Balance එක: Rs. ${acc.commissionBalance.toLocaleString()}`);
+        showMessageCard(
+          'Insufficient Commission',
+          `Commission Balance මදි!\nදැනට ඇති Balance එක: Rs. ${acc.commissionBalance.toLocaleString()}`,
+          'error'
+        );
         return;
       }
 
@@ -2102,10 +2253,18 @@
         reqRecord.tgMessageId = await sendTelegramSalaryRequestWithButtons(reqRecord, activeUsername);
         save();
         document.getElementById('status-note').textContent = `Salary Req ${reqId} Pending (Sent to Bot ${TG_SALARY_BOT_ID})`;
-        alert(`Request එක Pending ලෙස සටහන් විය.\nපැය 24ක් තුළ salary වැටෙනු ඇත.`);
+        showMessageCard(
+          'Request Submitted!',
+          `Request ID: ${reqId}\nAmount: Rs. ${reqAmount.toLocaleString()}\n\nRequest එක Pending ලෙස සටහන් විය. පැය 24ක් තුළ salary වැටෙනු ඇත.`,
+          'success'
+        );
       } catch (err) {
         console.error(err);
-        alert(`Request එක Pending ලෙස save වුණා. පැය 24ක් තුළ salary වැටෙනු ඇත.\n(Bot Token එක set කර ඇත්දැයි පරීක්ෂා කරන්න.)`);
+        showMessageCard(
+          'Request Saved (Pending)',
+          `Request ID: ${reqId}\nAmount: Rs. ${reqAmount.toLocaleString()}\n\nRequest එක Pending ලෙස save වුණා. පැය 24ක් තුළ salary වැටෙනු ඇත.`,
+          'warning'
+        );
       }
 
       e.target.reset();
@@ -2314,7 +2473,6 @@
       }
     };
 
-    // ===== Agent accounts (Admin panel + Mob Cash) =====
     window.syncAgentToFirebase = async (username, data) => {
       try {
         const key = String(username || '').trim();
@@ -2358,7 +2516,6 @@
       }
     };
 
-    // Seed default agent 2000 into Firebase once
     (async () => {
       try {
         const snap = await getDoc(doc(firestoreDb, "agents", "2000"));
@@ -2398,12 +2555,6 @@
             eposId: "FX-MASTER-01",
             history: [],
             commHistory: [],
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
-        } else {
-          await setDoc(doc(firestoreDb, "agents", "Prakash"), {
-            role: "master",
-            password: "12345",
             updatedAt: new Date().toISOString()
           }, { merge: true });
         }
