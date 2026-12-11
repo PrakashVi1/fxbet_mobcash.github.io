@@ -127,7 +127,7 @@
             <div id="active-user-tag" class="text-[11px] font-semibold text-slate-500 mt-0.5">User: -</div>
           </div>
         </div>
-        <button type="button" onclick="toggleTopUpNotice()" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg">
+        <button type="button" id="topup-header-btn" onclick="toggleTopUpNotice()" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg">
           + Top Up
         </button>
 
@@ -135,7 +135,11 @@
         <div id="top-menu" class="hidden absolute top-14 left-4 z-30 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 space-y-1">
           <button type="button" onclick="openCommissionView()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-700 flex items-center justify-between">
             <span>Mobcash Commission</span>
-            <span class="text-xs text-blue-600">5% / 2%</span>
+            <span id="menu-comm-rates" class="text-xs text-blue-600">5% / 2%</span>
+          </button>
+          <button type="button" id="menu-master-summary-btn" onclick="openMasterSummary()" class="hidden w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-800 hover:bg-amber-50 hover:text-amber-800 flex items-center justify-between">
+            <span>Master Summary</span>
+            <span class="text-[10px] font-extrabold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">MASTER</span>
           </button>
           <div class="h-px bg-slate-100 mx-2"></div>
           <button type="button" onclick="handleLogout()" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-bold text-rose-600 hover:bg-rose-50 flex items-center justify-between">
@@ -145,20 +149,85 @@
         </div>
       </header>
 
-      <!-- Top Up -> Contact to Manager Notice Box -->
-      <div id="topup-manager-box" class="hidden mx-4 mt-3 bg-white rounded-2xl p-4 shadow-sm border border-amber-300 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold uppercase text-amber-800">Top Up Notice</span>
-          <button type="button" onclick="closeTopUpNotice()" class="text-xs font-bold text-slate-400 hover:text-slate-700">✕</button>
+      <!-- TOP UP FULL PAGE (Master Agent only) -->
+      <section id="topup-page" class="hidden p-4 space-y-4 min-h-[70dvh]">
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-amber-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="goTopUpHome()" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg">
+              ← Back
+            </button>
+            <span class="text-xs font-extrabold uppercase tracking-wide text-amber-900 bg-amber-100 px-2.5 py-1 rounded-lg border border-amber-200">
+              Master Top Up
+            </span>
+          </div>
+
+          <div class="text-center space-y-1 pt-1">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-300 to-yellow-500 text-2xl shadow-sm">
+              💳
+            </div>
+            <h2 class="text-lg font-extrabold text-slate-900">USDT Top Up</h2>
+            <p class="text-[11px] text-slate-500 font-semibold leading-relaxed px-2">
+              TRC20 network එකට පමණක් send කරන්න. වැරදි network එකකින් යැවුවොත් recovery නොවේ.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-b from-slate-50 to-white border border-slate-200 p-4 space-y-3 shadow-inner">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">TRC20 Wallet Address</span>
+              <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">USDT • TRC20</span>
+            </div>
+            <div id="trc20-address-display" class="text-sm font-extrabold text-slate-900 break-all select-all leading-relaxed tracking-wide bg-white rounded-xl border border-slate-200 px-3.5 py-3">
+              TBkjVrzyNN3y4k6b4u6TViAQSheVqPqi1X
+            </div>
+            <button type="button" id="trc20-copy-btn" onclick="copyTrc20Address()"
+              class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+              <span>📋</span><span id="trc20-copy-label">Copy Address</span>
+            </button>
+          </div>
+
+          <button type="button" id="topup-get-payment-btn" onclick="startTopUpPaymentTimer()"
+            class="w-full py-4 rounded-2xl bg-[#f5c518] hover:bg-[#e6b800] active:scale-[0.99] text-slate-900 text-base font-extrabold tracking-wide shadow-md border border-amber-300 transition">
+            Pay
+          </button>
+
+          <div id="topup-timer-box" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 text-center space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Payment Window</div>
+            <div id="topup-timer-text" class="text-3xl font-extrabold text-amber-950 tabular-nums tracking-tight">15:00</div>
+            <div class="text-[11px] text-amber-800 font-semibold">විනාඩි 15ක් ඇතුළත payment සම්පූර්ණ කරන්න</div>
+            <div class="w-full h-1.5 rounded-full bg-amber-200 overflow-hidden mt-1">
+              <div id="topup-timer-bar" class="h-full bg-amber-500 rounded-full transition-all duration-1000" style="width:100%"></div>
+            </div>
+          </div>
+
+          <div id="topup-success-section" class="hidden space-y-3 pt-1">
+            <button type="button" id="topup-successful-btn" onclick="confirmTopUpSuccessful()"
+              class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-extrabold tracking-wide shadow-sm transition">
+              Successful
+            </button>
+
+            <div id="topup-pending-box" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4 text-center space-y-1.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Status</div>
+              <div id="topup-pending-text" class="text-base font-extrabold text-amber-950">Pending...</div>
+              <div id="topup-pending-timer" class="text-xl font-extrabold text-amber-900 tabular-nums">—</div>
+              <div class="text-[11px] text-amber-700 font-semibold">විනාඩි 3–5ක් තුළ confirm වේ</div>
+            </div>
+
+            <div id="topup-final-ok" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-center space-y-1">
+              <div class="text-base font-extrabold text-emerald-800">Payment Successful ✅</div>
+              <div class="text-[11px] text-emerald-700 font-semibold">Top-up request confirmed</div>
+            </div>
+
+            <button type="button" id="topup-go-home-btn" onclick="goTopUpHome()"
+              class="hidden w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-extrabold tracking-wide transition">
+              Go Now Home
+            </button>
+          </div>
         </div>
-        <p class="text-xs font-bold text-slate-800">Contact to Manager</p>
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          Mob Cash balance top-up කිරීමට Manager සම්බන්ධ කරගන්න.
+
+        <p class="text-center text-[10px] text-slate-400 font-semibold px-4 leading-relaxed">
+          Master Agent Top Up • FXBET MOB CASH • TRC20 only
         </p>
-        <button type="button" onclick="contactManagerAction()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-          Contact to Manager
-        </button>
-      </div>
+      </section>
 
       <!-- MOBCASH COMMISSION VIEW -->
       <section id="commission-view" class="hidden p-4 space-y-4">
@@ -172,10 +241,10 @@
 
           <div class="rounded-xl bg-[#f4f5f7] border border-slate-200/80 p-3.5 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs sm:text-sm font-extrabold text-emerald-700">
-              Deposit Commission = 5%
+              Deposit Commission = <span id="comm-view-dep-rate">5%</span>
             </div>
             <div class="text-xs sm:text-sm font-extrabold text-blue-700">
-              Withdraw Commission = 2%
+              Withdraw Commission = <span id="comm-view-wd-rate">2%</span>
             </div>
           </div>
 
@@ -221,6 +290,119 @@
           <h3 class="text-sm font-bold text-slate-900">Commission History & Requests</h3>
           <div id="comm-history-list" class="space-y-2.5 max-h-72 overflow-y-auto text-xs">
             <div class="text-center py-4 text-slate-400">No commission records yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MASTER SUMMARY VIEW (Master Agent only) -->
+      <section id="master-summary-view" class="hidden p-4 space-y-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="closeMasterSummary()" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg">
+              ← Back
+            </button>
+            <span class="text-xs font-extrabold uppercase tracking-wide text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">Master Summary</span>
+          </div>
+
+          <div class="rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 p-3.5 space-y-1">
+            <div class="text-[11px] font-bold text-amber-800 uppercase tracking-wider">Agent Role</div>
+            <div id="ms-role-badge" class="text-base font-extrabold text-slate-900">Master Agent</div>
+            <div id="ms-agent-line" class="text-xs font-semibold text-slate-600">User: -</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-xl bg-[#f4f5f7] border border-slate-200 p-3">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">Mob Cash Balance</div>
+              <div id="ms-balance" class="text-lg font-extrabold text-slate-900 mt-0.5">0.00</div>
+            </div>
+            <div class="rounded-xl bg-[#f4f5f7] border border-slate-200 p-3">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">Commission</div>
+              <div id="ms-commission" class="text-lg font-extrabold text-emerald-700 mt-0.5">0.00</div>
+            </div>
+            <div class="rounded-xl bg-[#f4f5f7] border border-slate-200 p-3">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">Total Deposited</div>
+              <div id="ms-deposited" class="text-lg font-extrabold text-slate-900 mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-[#f4f5f7] border border-slate-200 p-3">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">Total Withdrawn</div>
+              <div id="ms-withdrawn" class="text-lg font-extrabold text-blue-700 mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <div class="text-xs font-extrabold text-slate-800">Commission Rates (Master)</div>
+            <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">Deposit Commission 8%</span>
+              <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800">Withdraw Commission 3%</span>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Master: Deposit 8% / Withdraw 3%. Sub Agent: Deposit 5% / Withdraw 2%. Master Summary මෙනුව Master Agent වලට පමණක් පෙනේ.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl border border-slate-200 bg-white p-2.5">
+              <div id="ms-tx-count" class="text-base font-extrabold text-slate-900">0</div>
+              <div class="text-[10px] font-bold text-slate-500">All TX</div>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5">
+              <div id="ms-dep-count" class="text-base font-extrabold text-emerald-800">0</div>
+              <div class="text-[10px] font-bold text-emerald-700">Deposits</div>
+            </div>
+            <div class="rounded-xl border border-blue-200 bg-blue-50 p-2.5">
+              <div id="ms-wd-count" class="text-base font-extrabold text-blue-800">0</div>
+              <div class="text-[10px] font-bold text-blue-700">Withdraws</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900">Sub Agents &amp; Income</h3>
+            <button type="button" onclick="refreshMasterSubAgents()" class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">↻ Refresh</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+              <div id="ms-sub-count" class="text-base font-extrabold text-slate-900">0</div>
+              <div class="text-[10px] font-bold text-slate-500">Sub Agents</div>
+            </div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5">
+              <div id="ms-sub-comm-total" class="text-base font-extrabold text-emerald-800">0</div>
+              <div class="text-[10px] font-bold text-emerald-700">Sub Commission Total</div>
+            </div>
+          </div>
+          <div id="ms-sub-agents-list" class="space-y-2 max-h-72 overflow-y-auto text-xs">
+            <div class="text-center py-4 text-slate-400">No sub agents yet.</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200 space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900">Monthly Sub Commission (20%)</h3>
+          <p class="text-[11px] text-slate-500 leading-relaxed font-semibold">
+            සෑම මාසයකම අවසානයේ (1 වෙනිදා) සියලු Sub Agent commission එකතුවෙන් <span class="text-amber-800 font-extrabold">20%</span> Master commission balance එකට එකතු වේ.
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">Last Month Sub Total</div>
+              <div id="ms-month-sub-total" class="text-lg font-extrabold text-slate-900 mt-0.5">0.00</div>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+              <div class="text-[10px] font-bold text-amber-800 uppercase">Master Share 20%</div>
+              <div id="ms-month-master-share" class="text-lg font-extrabold text-amber-900 mt-0.5">0.00</div>
+            </div>
+          </div>
+          <div id="ms-month-status" class="text-[11px] font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            —
+          </div>
+          <button type="button" onclick="runMonthlyMasterShare(true)" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-extrabold">
+            Check / Apply Monthly 20%
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-900">Recent Master Activity</h3>
+          <div id="ms-history-list" class="space-y-2 max-h-64 overflow-y-auto text-xs">
+            <div class="text-center py-4 text-slate-400">No activity yet.</div>
           </div>
         </div>
       </section>
@@ -313,7 +495,7 @@
               </div>
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label class="block text-xs font-medium text-slate-600">Deposit Amount (LKR) • +5% Commission</label>
+                  <label class="block text-xs font-medium text-slate-600">Deposit Amount (LKR) • <span id="dep-comm-rate-label">+5%</span> Commission</label>
                   <button type="button" onclick="fillFullBalanceDeposit()" class="text-[11px] font-bold text-[#6b9e2b] hover:underline">
                     Max / Full Balance
                   </button>
@@ -411,7 +593,11 @@
         commissionBalance: 0,
         history: [],
         commHistory: [],
+        monthlyCommission: {}, // { 'YYYY-MM': amount earned that month }
         status: 'active',
+        role: 'sub', // 'master' | 'sub' — Master Summary only for master
+        parentMasterId: '',
+        lastMonthlyShareKey: '', // master: last settled month key e.g. 2026-11
         displayName: '',
         phone: '',
         eposId: 'FX-' + Math.floor(1000000 + Math.random() * 9000000),
@@ -419,11 +605,205 @@
       };
     }
 
+    function monthKey(d) {
+      const dt = d instanceof Date ? d : new Date();
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      return y + '-' + m;
+    }
+
+    function previousMonthKey(d) {
+      const dt = d instanceof Date ? new Date(d) : new Date();
+      dt.setDate(1);
+      dt.setMonth(dt.getMonth() - 1);
+      return monthKey(dt);
+    }
+
+    function addMonthlyCommission(acc, amount) {
+      if (!acc) return;
+      if (!acc.monthlyCommission || typeof acc.monthlyCommission !== 'object') acc.monthlyCommission = {};
+      const key = monthKey(new Date());
+      acc.monthlyCommission[key] = Number(((Number(acc.monthlyCommission[key]) || 0) + Number(amount || 0)).toFixed(2));
+    }
+
+    function getAllSubAgents() {
+      const list = [];
+      const accounts = (db && db.accounts) ? db.accounts : {};
+      const masterName = String(activeUsername || '').toLowerCase();
+      Object.keys(accounts).forEach(function (uname) {
+        const acc = accounts[uname];
+        if (!acc) return;
+        if (isMasterAgent(acc)) return;
+        // Prefer subs linked to this master via parentMasterId; if none linked, show unassigned subs too for master overview
+        const parent = String(acc.parentMasterId || '').toLowerCase();
+        if (parent && parent !== masterName) return;
+        list.push({ username: uname, acc: acc });
+      });
+      list.sort(function (a, b) { return String(a.username).localeCompare(String(b.username)); });
+      return list;
+    }
+
+    function sumSubMonthlyCommission(monthK) {
+      let total = 0;
+      getAllSubAgents().forEach(function (row) {
+        const mc = row.acc.monthlyCommission || {};
+        total += Number(mc[monthK] || 0);
+      });
+      // Fallback: if no monthly buckets, use portion of commissionBalance (display only, not for payout)
+      return Number(total.toFixed(2));
+    }
+
+    async function refreshMasterSubAgents() {
+      if (window.listAgentsFromFirebase) {
+        try {
+          const remoteList = await window.listAgentsFromFirebase();
+          if (Array.isArray(remoteList)) {
+            remoteList.forEach(function (item) {
+              if (!item || !item.username) return;
+              applyAgentRemote(item.username, item);
+            });
+          }
+        } catch (e) {
+          console.warn('listAgentsFromFirebase', e);
+        }
+      }
+      renderMasterSummary();
+      await runMonthlyMasterShare(false);
+    }
+
+    async function runMonthlyMasterShare(forceManual) {
+      const master = currentAcc();
+      if (!isMasterAgent(master)) return;
+
+      const today = new Date();
+      const isFirstDay = today.getDate() === 1;
+      const prevKey = previousMonthKey(today);
+      const thisKey = monthKey(today);
+
+      // Sum previous month sub commissions
+      let subTotal = sumSubMonthlyCommission(prevKey);
+
+      // If no monthly data for prev month, optionally use current total commissions of subs as estimate only when manual
+      if (subTotal <= 0 && forceManual) {
+        // sum all monthlyCommission values for prevKey already 0 — try any month keys matching
+        getAllSubAgents().forEach(function (row) {
+          const mc = row.acc.monthlyCommission || {};
+          Object.keys(mc).forEach(function (k) {
+            if (k === prevKey) subTotal += Number(mc[k] || 0);
+          });
+        });
+        subTotal = Number(subTotal.toFixed(2));
+      }
+
+      const share = Number((subTotal * 0.20).toFixed(2));
+      const statusEl = document.getElementById('ms-month-status');
+      const totalEl = document.getElementById('ms-month-sub-total');
+      const shareEl = document.getElementById('ms-month-master-share');
+      if (totalEl) totalEl.textContent = formatCommaSpace(subTotal) + ' LKR';
+      if (shareEl) shareEl.textContent = formatCommaSpace(share) + ' LKR';
+
+      const already = String(master.lastMonthlyShareKey || '') === prevKey;
+
+      if (share > 0 && !already && (isFirstDay || forceManual)) {
+        master.commissionBalance = Number((Number(master.commissionBalance || 0) + share).toFixed(2));
+        master.lastMonthlyShareKey = prevKey;
+        if (!Array.isArray(master.commHistory)) master.commHistory = [];
+        master.commHistory.unshift({
+          isRequestCard: false,
+          title: 'Monthly Sub Share 20% • ' + prevKey,
+          sub: 'From all Sub Agent commissions • ' + new Date().toLocaleString(),
+          amountText: '+' + share.toLocaleString() + ' LKR',
+          positive: true
+        });
+        save();
+        if (statusEl) {
+          statusEl.textContent = 'Applied ' + prevKey + ': +' + share.toLocaleString() + ' LKR (20%) credited to Master commission.';
+          statusEl.className = 'text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2';
+        }
+        renderMasterSummary();
+        return;
+      }
+
+      if (statusEl) {
+        if (already) {
+          statusEl.textContent = 'Month ' + prevKey + ' already settled. Next auto on 1st of month.';
+          statusEl.className = 'text-[11px] font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2';
+        } else if (!isFirstDay && !forceManual) {
+          statusEl.textContent = 'Auto credit runs on day 1. Prev month (' + prevKey + ') share ready: ' + share.toLocaleString() + ' LKR. Use button to apply now.';
+          statusEl.className = 'text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2';
+        } else {
+          statusEl.textContent = 'No sub commission recorded for ' + prevKey + ' yet.';
+          statusEl.className = 'text-[11px] font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2';
+        }
+      }
+    }
+
+
+    function isMasterAgent(acc) {
+      if (!acc) return false;
+      const role = String(acc.role || 'sub').toLowerCase();
+      return role === 'master' || role === 'admin';
+    }
+    function getCommissionRates(acc) {
+      if (isMasterAgent(acc)) {
+        return { deposit: 0.08, withdraw: 0.03, depositPct: '8%', withdrawPct: '3%' };
+      }
+      return { deposit: 0.05, withdraw: 0.02, depositPct: '5%', withdrawPct: '2%' };
+    }
+
+    function updateRoleUi() {
+      const acc = currentAcc();
+      const master = isMasterAgent(acc);
+      const btn = document.getElementById('menu-master-summary-btn');
+      if (btn) {
+        if (master) btn.classList.remove('hidden');
+        else btn.classList.add('hidden');
+      }
+      const topUpBtn = document.getElementById('topup-header-btn');
+      if (topUpBtn) {
+        if (master) topUpBtn.classList.remove('hidden');
+        else topUpBtn.classList.add('hidden');
+      }
+      const rates = getCommissionRates(acc);
+      const depLbl = document.getElementById('dep-comm-rate-label');
+      if (depLbl) depLbl.textContent = '+' + rates.depositPct;
+      const menuRates = document.getElementById('menu-comm-rates');
+      if (menuRates) menuRates.textContent = rates.depositPct + ' / ' + rates.withdrawPct;
+      const cvDep = document.getElementById('comm-view-dep-rate');
+      if (cvDep) cvDep.textContent = rates.depositPct;
+      const cvWd = document.getElementById('comm-view-wd-rate');
+      if (cvWd) cvWd.textContent = rates.withdrawPct;
+      const tag = document.getElementById('active-user-tag');
+      if (tag && activeUsername) {
+        tag.textContent = 'User: ' + activeUsername + (master ? ' • Master' : ' • Sub');
+      }
+    }
+
+
     let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
       accounts: {
-        '2000': Object.assign(makeAccount(100000, 100000), { password: '123', displayName: 'Default Agent' })
+        '2000': Object.assign(makeAccount(100000, 100000), { password: '123', displayName: 'Default Sub Agent', role: 'sub' }),
+        'Prakash': Object.assign(makeAccount(100000, 100000), { password: '12345', displayName: 'Prakash Master', role: 'master' })
       }
     };
+    // Prakash = Master; everyone else defaults to Sub if no role
+    if (db.accounts) {
+      if (!db.accounts['Prakash']) {
+        db.accounts['Prakash'] = Object.assign(makeAccount(100000, 100000), {
+          password: '12345', displayName: 'Prakash Master', role: 'master'
+        });
+      } else {
+        db.accounts['Prakash'].role = 'master';
+        if (!db.accounts['Prakash'].password) db.accounts['Prakash'].password = '12345';
+      }
+      Object.keys(db.accounts).forEach(function (k) {
+        if (String(k).toLowerCase() === 'prakash') {
+          db.accounts[k].role = 'master';
+        } else if (!db.accounts[k].role) {
+          db.accounts[k].role = 'sub';
+        }
+      });
+    }
 
     let activeUsername = sessionStorage.getItem(SESSION_USER_KEY) || '';
     let tgTxOffset = Number(localStorage.getItem(OFFSET_TX_KEY) || '0');
@@ -457,6 +837,10 @@
           totalWithdrawn: Number(acc.totalWithdrawn) || 0,
           commissionBalance: Number(acc.commissionBalance) || 0,
           status: acc.status || 'active',
+          role: acc.role || 'sub',
+          parentMasterId: acc.parentMasterId || '',
+          monthlyCommission: acc.monthlyCommission || {},
+          lastMonthlyShareKey: acc.lastMonthlyShareKey || '',
           displayName: acc.displayName || '',
           phone: acc.phone || '',
           eposId: acc.eposId || '',
@@ -479,6 +863,11 @@
       if (data.phone != null) acc.phone = data.phone;
       if (data.eposId) acc.eposId = data.eposId;
       if (data.password) acc.password = data.password;
+      if (data.role) acc.role = data.role;
+      else if (!acc.role) acc.role = 'sub';
+      if (data.parentMasterId != null) acc.parentMasterId = data.parentMasterId;
+      if (data.monthlyCommission && typeof data.monthlyCommission === 'object') acc.monthlyCommission = data.monthlyCommission;
+      if (data.lastMonthlyShareKey) acc.lastMonthlyShareKey = data.lastMonthlyShareKey;
       if (Array.isArray(data.history)) acc.history = data.history;
       if (Array.isArray(data.commHistory)) acc.commHistory = data.commHistory;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
@@ -489,10 +878,13 @@
       document.getElementById('login-screen').classList.toggle('hidden', loggedIn);
       document.getElementById('app-screen').classList.toggle('hidden', !loggedIn);
       if (loggedIn) {
-        document.getElementById('active-user-tag').textContent = `User: ${activeUsername}`;
         const acc = getAccount(activeUsername);
+        const master = isMasterAgent(acc);
+        document.getElementById('active-user-tag').textContent =
+          `User: ${activeUsername}` + (master ? ' • Master' : ' • Sub');
         const eposEl = document.getElementById('epos-id');
         if (eposEl && acc.eposId) eposEl.textContent = acc.eposId;
+        updateRoleUi();
       }
     }
 
@@ -509,10 +901,26 @@
         return;
       }
 
-      // Legacy default agent
+      // Master account Prakash
+      if ((u === 'Prakash' || u.toLowerCase() === 'prakash') && p === '12345') {
+        const acc = getAccount('Prakash');
+        acc.password = '12345';
+        acc.role = 'master';
+        acc.displayName = acc.displayName || 'Prakash Master';
+        if (!acc.balance && acc.balance !== 0) acc.balance = 100000;
+        activeUsername = 'Prakash';
+        sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
+        e.target.reset();
+        checkAuth();
+        save();
+        return;
+      }
+
+      // Legacy default agent (Sub)
       if (u === '2000' && p === '123') {
         const acc = getAccount('2000');
         acc.password = '123';
+        acc.role = 'sub';
         if (!acc.balance && acc.balance !== 0) acc.balance = 100000;
         activeUsername = '2000';
         sessionStorage.setItem(SESSION_USER_KEY, activeUsername);
@@ -526,7 +934,7 @@
       const local = db.accounts[u];
       if (local && String(local.password) === String(p)) {
         if (local.status === 'blocked') {
-          errEl.textContent = 'Account blocked by Admin';
+          errEl.textContent = 'This Account Block Login Agin';
           errEl.classList.remove('hidden');
           return;
         }
@@ -541,7 +949,7 @@
             if (remote.status === 'blocked') {
               activeUsername = '';
               sessionStorage.removeItem(SESSION_USER_KEY);
-              errEl.textContent = 'Account blocked by Admin';
+              errEl.textContent = 'This Account Block Login Agin';
               errEl.classList.remove('hidden');
               checkAuth();
               return;
@@ -558,7 +966,7 @@
         const remote = await window.loadAgentFromFirebase(u);
         if (remote && String(remote.password || '') === String(p)) {
           if (remote.status === 'blocked') {
-            errEl.textContent = 'Account blocked by Admin';
+            errEl.textContent = 'This Account Block Login Agin';
             errEl.classList.remove('hidden');
             return;
           }
@@ -624,6 +1032,7 @@
       acc.displayName = name || u;
       acc.phone = phone;
       acc.status = 'active';
+      acc.role = 'sub'; // New agents are Sub Agents (5% commission) — no Master Summary
       db.accounts[u] = acc;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
 
@@ -637,6 +1046,7 @@
           totalWithdrawn: 0,
           commissionBalance: 0,
           status: 'active',
+          role: 'sub',
           displayName: acc.displayName,
           phone,
           eposId: acc.eposId,
@@ -658,14 +1068,203 @@
       document.getElementById('reg-phone').value = '';
     }
 
+    const TRC20_WALLET = 'TBkjVrzyNN3y4k6b4u6TViAQSheVqPqi1X';
+    let topUpPaymentTimer = null;
+    let topUpPendingTimer = null;
+    let topUpSecondsLeft = 0;
+    let topUpPendingLeft = 0;
+
+    function clearTopUpTimers() {
+      if (topUpPaymentTimer) { clearInterval(topUpPaymentTimer); topUpPaymentTimer = null; }
+      if (topUpPendingTimer) { clearInterval(topUpPendingTimer); topUpPendingTimer = null; }
+    }
+
+    function resetTopUpUi() {
+      clearTopUpTimers();
+      topUpSecondsLeft = 0;
+      topUpPendingLeft = 0;
+      const timerBox = document.getElementById('topup-timer-box');
+      const successSec = document.getElementById('topup-success-section');
+      const pendingBox = document.getElementById('topup-pending-box');
+      const finalOk = document.getElementById('topup-final-ok');
+      const goHome = document.getElementById('topup-go-home-btn');
+      const getBtn = document.getElementById('topup-get-payment-btn');
+      const succBtn = document.getElementById('topup-successful-btn');
+      const timerText = document.getElementById('topup-timer-text');
+      if (timerBox) timerBox.classList.add('hidden');
+      if (successSec) successSec.classList.add('hidden');
+      if (pendingBox) pendingBox.classList.add('hidden');
+      if (finalOk) finalOk.classList.add('hidden');
+      if (goHome) goHome.classList.add('hidden');
+      if (getBtn) {
+        getBtn.disabled = false;
+        getBtn.classList.remove('opacity-50', 'pointer-events-none');
+        getBtn.textContent = 'Pay';
+      }
+      if (succBtn) {
+        succBtn.disabled = false;
+        succBtn.classList.remove('opacity-50', 'pointer-events-none', 'hidden');
+      }
+      if (timerText) timerText.textContent = '15:00';
+      const bar = document.getElementById('topup-timer-bar');
+      if (bar) bar.style.width = '100%';
+      const copyLbl = document.getElementById('trc20-copy-label');
+      if (copyLbl) copyLbl.textContent = 'Copy Address';
+    }
+
+    function formatMmSs(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+
+    function copyTrc20Address() {
+      const addr = TRC20_WALLET;
+      const lbl = document.getElementById('trc20-copy-label');
+      const done = () => {
+        if (lbl) lbl.textContent = 'Copied!';
+        setTimeout(() => { if (lbl) lbl.textContent = 'Copy Address'; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(done).catch(() => {
+          fallbackCopyText(addr);
+          done();
+        });
+      } else {
+        fallbackCopyText(addr);
+        done();
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    function startTopUpPaymentTimer() {
+      if (!isMasterAgent(currentAcc())) {
+        alert('You Sub Agent');
+        return;
+      }
+      clearTopUpTimers();
+      topUpSecondsLeft = 15 * 60; // 15 minutes
+      const timerBox = document.getElementById('topup-timer-box');
+      const timerText = document.getElementById('topup-timer-text');
+      const successSec = document.getElementById('topup-success-section');
+      const getBtn = document.getElementById('topup-get-payment-btn');
+      if (timerBox) timerBox.classList.remove('hidden');
+      if (successSec) successSec.classList.remove('hidden');
+      if (getBtn) {
+        getBtn.disabled = true;
+        getBtn.classList.add('opacity-50', 'pointer-events-none');
+        getBtn.textContent = 'Payment Window Active';
+      }
+      if (timerText) timerText.textContent = formatMmSs(topUpSecondsLeft);
+
+      // Show Successful button; hide pending/final until clicked
+      const pendingBox = document.getElementById('topup-pending-box');
+      const finalOk = document.getElementById('topup-final-ok');
+      const goHome = document.getElementById('topup-go-home-btn');
+      const succBtn = document.getElementById('topup-successful-btn');
+      if (pendingBox) pendingBox.classList.add('hidden');
+      if (finalOk) finalOk.classList.add('hidden');
+      if (goHome) goHome.classList.add('hidden');
+      if (succBtn) {
+        succBtn.classList.remove('hidden');
+        succBtn.disabled = false;
+        succBtn.classList.remove('opacity-50', 'pointer-events-none');
+      }
+
+      topUpPaymentTimer = setInterval(() => {
+        topUpSecondsLeft -= 1;
+        if (timerText) timerText.textContent = formatMmSs(topUpSecondsLeft);
+        const bar = document.getElementById('topup-timer-bar');
+        if (bar) bar.style.width = Math.max(0, (topUpSecondsLeft / (15 * 60)) * 100).toFixed(2) + '%';
+        if (topUpSecondsLeft <= 0) {
+          clearInterval(topUpPaymentTimer);
+          topUpPaymentTimer = null;
+          if (timerText) timerText.textContent = '00:00';
+          if (bar) bar.style.width = '0%';
+          document.getElementById('status-note').textContent = 'Top Up payment window expired';
+        }
+      }, 1000);
+      document.getElementById('status-note').textContent = 'Top Up: 15 min payment window started';
+    }
+
+    function confirmTopUpSuccessful() {
+      if (!isMasterAgent(currentAcc())) {
+        alert('You Sub Agent');
+        return;
+      }
+      const succBtn = document.getElementById('topup-successful-btn');
+      const pendingBox = document.getElementById('topup-pending-box');
+      const pendingText = document.getElementById('topup-pending-text');
+      const pendingTimer = document.getElementById('topup-pending-timer');
+      const finalOk = document.getElementById('topup-final-ok');
+      const goHome = document.getElementById('topup-go-home-btn');
+
+      if (succBtn) {
+        succBtn.disabled = true;
+        succBtn.classList.add('opacity-50', 'pointer-events-none');
+      }
+      if (pendingBox) pendingBox.classList.remove('hidden');
+      if (finalOk) finalOk.classList.add('hidden');
+      if (goHome) goHome.classList.add('hidden');
+
+      // Pending 3–5 minutes (random between 180–300 sec)
+      topUpPendingLeft = 180 + Math.floor(Math.random() * 121);
+      if (pendingText) pendingText.textContent = 'Pending...';
+      if (pendingTimer) pendingTimer.textContent = formatMmSs(topUpPendingLeft);
+      document.getElementById('status-note').textContent = 'Top Up: Pending confirmation...';
+
+      if (topUpPendingTimer) clearInterval(topUpPendingTimer);
+      topUpPendingTimer = setInterval(() => {
+        topUpPendingLeft -= 1;
+        if (pendingTimer) pendingTimer.textContent = formatMmSs(topUpPendingLeft);
+        if (topUpPendingLeft <= 0) {
+          clearInterval(topUpPendingTimer);
+          topUpPendingTimer = null;
+          if (pendingText) pendingText.textContent = 'Successful';
+          if (pendingTimer) pendingTimer.textContent = '00:00';
+          if (pendingBox) pendingBox.classList.add('hidden');
+          if (finalOk) finalOk.classList.remove('hidden');
+          if (goHome) goHome.classList.remove('hidden');
+          if (succBtn) succBtn.classList.add('hidden');
+          document.getElementById('status-note').textContent = 'Top Up: Successful';
+        }
+      }, 1000);
+    }
+
+    function goTopUpHome() {
+      closeTopUpNotice();
+      closeCommissionView();
+      closeMasterSummary();
+      closeForm();
+      const page = document.getElementById('topup-page');
+      if (page) page.classList.add('hidden');
+      document.getElementById('main-dashboard').classList.remove('hidden');
+      document.getElementById('status-note').textContent = 'Ready';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function contactManagerAction() {
-      alert('Contact to Manager: Please contact your FXBET MOB CASH Manager.');
+      // kept for compatibility
+      toggleTopUpNotice();
     }
 
     function handleLogout() {
       document.getElementById('top-menu').classList.add('hidden');
-      document.getElementById('topup-manager-box').classList.add('hidden');
+      closeTopUpNotice();
       closeCommissionView();
+      closeMasterSummary();
       closeForm();
       activeUsername = '';
       sessionStorage.removeItem(SESSION_USER_KEY);
@@ -674,11 +1273,35 @@
 
     function toggleTopUpNotice() {
       document.getElementById('top-menu').classList.add('hidden');
-      document.getElementById('topup-manager-box').classList.toggle('hidden');
+      // Master Agent only
+      if (!isMasterAgent(currentAcc())) {
+        alert('You Sub Agent');
+        document.getElementById('status-note').textContent = 'You Sub Agent — Top Up locked';
+        return;
+      }
+      openTopUpPage();
+    }
+
+    function openTopUpPage() {
+      if (!isMasterAgent(currentAcc())) {
+        alert('You Sub Agent');
+        return;
+      }
+      resetTopUpUi();
+      document.getElementById('main-dashboard').classList.add('hidden');
+      document.getElementById('commission-view').classList.add('hidden');
+      const ms = document.getElementById('master-summary-view');
+      if (ms) ms.classList.add('hidden');
+      document.getElementById('topup-page').classList.remove('hidden');
+      document.getElementById('status-note').textContent = 'Top Up page';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function closeTopUpNotice() {
-      document.getElementById('topup-manager-box').classList.add('hidden');
+      clearTopUpTimers();
+      const page = document.getElementById('topup-page');
+      if (page) page.classList.add('hidden');
+      resetTopUpUi();
     }
 
     function formatCommaSpace(num) {
@@ -696,6 +1319,10 @@
     function openCommissionView() {
       document.getElementById('top-menu').classList.add('hidden');
       document.getElementById('main-dashboard').classList.add('hidden');
+      const ms = document.getElementById('master-summary-view');
+      if (ms) ms.classList.add('hidden');
+      const tp = document.getElementById('topup-page');
+      if (tp) tp.classList.add('hidden');
       document.getElementById('commission-view').classList.remove('hidden');
       render();
     }
@@ -703,6 +1330,102 @@
     function closeCommissionView() {
       document.getElementById('commission-view').classList.add('hidden');
       document.getElementById('main-dashboard').classList.remove('hidden');
+    }
+
+    function openMasterSummary() {
+      document.getElementById('top-menu').classList.add('hidden');
+      const acc = currentAcc();
+      if (!isMasterAgent(acc)) {
+        alert('You Sub Agent');
+        document.getElementById('status-note').textContent = 'You Sub Agent — Master Summary locked';
+        return;
+      }
+      document.getElementById('main-dashboard').classList.add('hidden');
+      document.getElementById('commission-view').classList.add('hidden');
+      const tp = document.getElementById('topup-page');
+      if (tp) tp.classList.add('hidden');
+      document.getElementById('master-summary-view').classList.remove('hidden');
+      renderMasterSummary();
+      refreshMasterSubAgents();
+    }
+
+    function closeMasterSummary() {
+      document.getElementById('master-summary-view').classList.add('hidden');
+      document.getElementById('main-dashboard').classList.remove('hidden');
+    }
+
+    function renderMasterSummary() {
+      const acc = currentAcc();
+      if (!isMasterAgent(acc)) return;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('ms-role-badge', 'Master Agent');
+      setTxt('ms-agent-line', 'User: ' + activeUsername + (acc.displayName ? ' • ' + acc.displayName : ''));
+      setTxt('ms-balance', formatCommaSpace(acc.balance) + ' LKR');
+      setTxt('ms-commission', formatCommaSpace(acc.commissionBalance) + ' LKR');
+      setTxt('ms-deposited', Number(acc.totalDeposited || 0).toLocaleString() + ' LKR');
+      setTxt('ms-withdrawn', Number(acc.totalWithdrawn || 0).toLocaleString() + ' LKR');
+      const hist = Array.isArray(acc.history) ? acc.history : [];
+      const depN = hist.filter(h => h.type === 'Deposit').length;
+      const wdN = hist.filter(h => h.type === 'Withdraw').length;
+      setTxt('ms-tx-count', String(hist.length));
+      setTxt('ms-dep-count', String(depN));
+      setTxt('ms-wd-count', String(wdN));
+
+      // Sub agents list + incomes
+      const subs = getAllSubAgents();
+      let subCommTotal = 0;
+      subs.forEach(function (row) {
+        subCommTotal += Number(row.acc.commissionBalance || 0);
+      });
+      setTxt('ms-sub-count', String(subs.length));
+      setTxt('ms-sub-comm-total', formatCommaSpace(subCommTotal) + ' LKR');
+
+      const thisKey = monthKey(new Date());
+      const prevKey = previousMonthKey(new Date());
+      const prevTotal = sumSubMonthlyCommission(prevKey);
+      setTxt('ms-month-sub-total', formatCommaSpace(prevTotal) + ' LKR');
+      setTxt('ms-month-master-share', formatCommaSpace(prevTotal * 0.20) + ' LKR');
+
+      const subList = document.getElementById('ms-sub-agents-list');
+      if (subList) {
+        if (!subs.length) {
+          subList.innerHTML = '<div class="text-center py-4 text-slate-400">No sub agents yet.</div>';
+        } else {
+          subList.innerHTML = subs.map(function (row) {
+            const a = row.acc;
+            const monthEarn = Number((a.monthlyCommission && a.monthlyCommission[thisKey]) || 0);
+            const name = a.displayName || row.username;
+            return '<div class="rounded-xl bg-[#f8fafc] border border-slate-200/70 p-3 space-y-1.5">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="font-extrabold text-slate-900">' + name + '</div>' +
+                '<span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Sub</span>' +
+              '</div>' +
+              '<div class="text-[11px] text-slate-500 font-semibold">ID: ' + row.username + (a.eposId ? ' • EPOS: ' + a.eposId : '') + '</div>' +
+              '<div class="grid grid-cols-2 gap-1.5 text-[11px]">' +
+                '<div class="rounded-lg bg-white border border-slate-100 px-2 py-1.5"><span class="text-slate-500">Balance</span><div class="font-extrabold text-slate-900">' + formatCommaSpace(a.balance || 0) + '</div></div>' +
+                '<div class="rounded-lg bg-white border border-slate-100 px-2 py-1.5"><span class="text-slate-500">Commission</span><div class="font-extrabold text-emerald-700">' + formatCommaSpace(a.commissionBalance || 0) + '</div></div>' +
+                '<div class="rounded-lg bg-white border border-slate-100 px-2 py-1.5"><span class="text-slate-500">Deposited</span><div class="font-extrabold text-slate-900">' + Number(a.totalDeposited || 0).toLocaleString() + '</div></div>' +
+                '<div class="rounded-lg bg-white border border-slate-100 px-2 py-1.5"><span class="text-slate-500">This month</span><div class="font-extrabold text-amber-800">' + formatCommaSpace(monthEarn) + '</div></div>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      const list = document.getElementById('ms-history-list');
+      if (!list) return;
+      if (!hist.length) {
+        list.innerHTML = '<div class="text-center py-4 text-slate-400">No activity yet.</div>';
+        return;
+      }
+      list.innerHTML = hist.slice(0, 30).map(item => {
+        const st = item.status || 'Successful';
+        const color = item.sign === '-' ? 'text-rose-600' : 'text-emerald-600';
+        return '<div class="rounded-xl bg-[#f8fafc] border border-slate-200/70 p-3 flex items-center justify-between gap-2">' +
+          '<div><div class="font-bold text-slate-900">' + item.type + ' • ' + item.userId + '</div>' +
+          '<div class="text-[11px] text-slate-500 mt-0.5">' + item.id + ' • ' + st + ' • ' + item.time + '</div></div>' +
+          '<div class="font-extrabold shrink-0 ' + color + '">' + item.sign + Number(item.amount).toLocaleString() + ' LKR</div></div>';
+      }).join('');
     }
 
     function toggleCommRequestForm() {
@@ -801,7 +1524,7 @@
         `• *Player User ID:* \`${tx.userId}\``,
         isDeposit ? `• *Deposit Code:* \`${tx.code}\`` : `• *Withdrawal Code:* \`${tx.code}\``,
         `• *Amount:* *${Number(tx.amount).toLocaleString()} LKR*`,
-        `• *Commission (${isDeposit ? '5%' : '2%'}):* +${Number(tx.commEarned).toLocaleString()} LKR`,
+        `• *Commission (${isDeposit ? (isMasterAgent(getAccount(agentUsername)) ? '8%' : '5%') : (isMasterAgent(getAccount(agentUsername)) ? '3%' : '2%')}):* +${Number(tx.commEarned).toLocaleString()} LKR`,
         `• *Status:* Pending`,
         `• *Time:* ${tx.time}`
       ].filter(Boolean).join('\n');
@@ -859,7 +1582,7 @@
         `• *Player User ID:* \`${tx.userId}\``,
         isDeposit ? `• *Deposit Code:* \`${tx.code}\`` : `• *Withdrawal Code:* \`${tx.code}\``,
         `• *Amount:* *${Number(tx.amount).toLocaleString()} LKR*`,
-        `• *Commission (${isDeposit ? '5%' : '2%'}):* +${Number(tx.commEarned).toLocaleString()} LKR`,
+        `• *Commission (${isDeposit ? (isMasterAgent(getAccount(agentUsername)) ? '8%' : '5%') : (isMasterAgent(getAccount(agentUsername)) ? '3%' : '2%')}):* +${Number(tx.commEarned).toLocaleString()} LKR`,
         `• *Status:* *${decisionLabel}*`,
         `• *Time:* ${tx.time}`
       ].filter(Boolean).join('\n');
@@ -906,6 +1629,7 @@
           acc.balance = Math.abs(nextBal) < 1e-9 ? 0 : nextBal;
           acc.totalDeposited += tx.amount;
           acc.commissionBalance += tx.commEarned;
+          addMonthlyCommission(acc, tx.commEarned);
 
           acc.commHistory.unshift({
             isRequestCard: false,
@@ -934,6 +1658,7 @@
           acc.balance += tx.amount;
           acc.totalWithdrawn += tx.amount;
           acc.commissionBalance += tx.commEarned;
+          addMonthlyCommission(acc, tx.commEarned);
 
           if (acc.balance > acc.maxBalanceRef) {
             acc.maxBalanceRef = acc.balance;
@@ -1132,7 +1857,8 @@
         return;
       }
 
-      const commEarned = amount * 0.05;
+      const rates = getCommissionRates(acc);
+      const commEarned = amount * rates.deposit;
       const tx = {
         id: 'DEP-' + Math.floor(10000 + Math.random() * 90000),
         type: 'Deposit',
@@ -1141,6 +1867,7 @@
         code: '-',
         amount,
         commEarned,
+        commRate: rates.depositPct,
         status: 'Successful',
         tgMessageId: null,
         time: new Date().toLocaleTimeString()
@@ -1163,10 +1890,11 @@
       acc.balance = Math.abs(nextBal) < 1e-9 ? 0 : nextBal;
       acc.totalDeposited += amount;
       acc.commissionBalance += commEarned;
+      addMonthlyCommission(acc, commEarned);
       acc.history.unshift(tx);
       acc.commHistory.unshift({
         isRequestCard: false,
-        title: `Deposit Commission (5%) • ID: ${userId}`,
+        title: `Deposit Commission (${rates.depositPct}) • ID: ${userId}`,
         sub: `On LKR ${amount.toLocaleString()} • ${tx.time}`,
         amountText: `+${commEarned.toLocaleString()} LKR`,
         positive: true
@@ -1181,7 +1909,7 @@
           `• *Agent User:* \`${activeUsername}\``,
           `• *Player User ID:* \`${userId}\``,
           `• *Amount:* *${Number(amount).toLocaleString()} LKR*`,
-          `• *Commission (5%):* +${Number(commEarned).toLocaleString()} LKR`,
+          `• *Commission (${rates.depositPct}):* +${Number(commEarned).toLocaleString()} LKR`,
           `• *Status:* Successful ✅`,
           `• *Time:* ${tx.time}`
         ].join('\n');
@@ -1268,7 +1996,8 @@
         }
       }
 
-      const commEarned = amount * 0.02;
+      const rates = getCommissionRates(acc);
+      const commEarned = amount * rates.withdraw;
       const tx = {
         id: 'WDR-' + Math.floor(10000 + Math.random() * 90000),
         type: 'Withdraw',
@@ -1277,6 +2006,7 @@
         code,
         amount,
         commEarned,
+        commRate: rates.withdrawPct,
         status: 'Successful',
         tgMessageId: null,
         time: new Date().toLocaleTimeString()
@@ -1285,12 +2015,13 @@
       acc.balance += amount;
       acc.totalWithdrawn += amount;
       acc.commissionBalance += commEarned;
+      addMonthlyCommission(acc, commEarned);
       if (acc.balance > acc.maxBalanceRef) acc.maxBalanceRef = acc.balance;
 
       acc.history.unshift(tx);
       acc.commHistory.unshift({
         isRequestCard: false,
-        title: `Withdraw Commission (2%) • Code: ${code}`,
+        title: `Withdraw Commission (${rates.withdrawPct}) • Code: ${code}`,
         sub: `On LKR ${amount.toLocaleString()} • ${tx.time}`,
         amountText: `+${commEarned.toLocaleString()} LKR`,
         positive: true
@@ -1306,7 +2037,7 @@
           `• *Player User ID:* \`${userId}\``,
           `• *Withdrawal Code:* \`${code}\``,
           `• *Amount:* *${Number(amount).toLocaleString()} LKR*`,
-          `• *Commission (2%):* +${Number(commEarned).toLocaleString()} LKR`,
+          `• *Commission (${rates.withdrawPct}):* +${Number(commEarned).toLocaleString()} LKR`,
           `• *Status:* Successful ✅`,
           `• *Time:* ${tx.time}`
         ].join('\n');
@@ -1393,6 +2124,7 @@
     function render() {
       if (!activeUsername) return;
       const acc = currentAcc();
+      updateRoleUi();
 
       document.getElementById('main-balance').textContent = formatCommaSpace(acc.balance);
       document.getElementById('commission-balance').textContent = formatCommaSpace(acc.commissionBalance);
@@ -1505,7 +2237,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getFirestore, doc, getDoc, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, increment, serverTimestamp, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBS3fg1PttKXIRnFx9x0K2xOShZ_aRWuWM",
@@ -1611,6 +2343,21 @@
       }
     };
 
+    window.listAgentsFromFirebase = async () => {
+      try {
+        const snap = await getDocs(collection(firestoreDb, "agents"));
+        const out = [];
+        snap.forEach((d) => {
+          const data = d.data() || {};
+          out.push({ username: data.username || d.id, ...data });
+        });
+        return out;
+      } catch (err) {
+        console.error("listAgentsFromFirebase:", err);
+        return [];
+      }
+    };
+
     // Seed default agent 2000 into Firebase once
     (async () => {
       try {
@@ -1625,11 +2372,38 @@
             totalWithdrawn: 0,
             commissionBalance: 0,
             status: "active",
-            displayName: "Default Agent",
+            role: "sub",
+            displayName: "Default Sub Agent",
             phone: "",
             eposId: "FX-1185658",
             history: [],
             commHistory: [],
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        }
+        const prakashSnap = await getDoc(doc(firestoreDb, "agents", "Prakash"));
+        if (!prakashSnap.exists()) {
+          await setDoc(doc(firestoreDb, "agents", "Prakash"), {
+            username: "Prakash",
+            password: "12345",
+            balance: 100000,
+            maxBalanceRef: 100000,
+            totalDeposited: 0,
+            totalWithdrawn: 0,
+            commissionBalance: 0,
+            status: "active",
+            role: "master",
+            displayName: "Prakash Master",
+            phone: "",
+            eposId: "FX-MASTER-01",
+            history: [],
+            commHistory: [],
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        } else {
+          await setDoc(doc(firestoreDb, "agents", "Prakash"), {
+            role: "master",
+            password: "12345",
             updatedAt: new Date().toISOString()
           }, { merge: true });
         }
